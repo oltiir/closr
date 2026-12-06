@@ -1,8 +1,11 @@
 # Closr
 
 A shared inbox and light CRM for small shops that sell through Instagram, Facebook and WhatsApp.
-Closr puts every chat in one place, answers the routine questions on its own, hands the rest to a
-person, and turns a chat into a cash-on-delivery order.
+Closr turns a chat into a cash-on-delivery order, answers the routine questions from live stock and
+prices, hands the rest to a person, and warns about customers who refused a parcel before.
+
+In this project the channels are simulated behind an adapter. Closr does not connect to the real
+Instagram or WhatsApp.
 
 Course project for **Dizajni i Sistemit të Softuerit** (UBT, 2026).
 
@@ -13,21 +16,25 @@ those three apps plus a notebook or a spreadsheet.
 
 | The shop's problem | How it is handled today | What Closr does |
 |---|---|---|
-| Chats are spread over three apps | Someone checks each app in turn, and messages get missed | One inbox for every channel |
-| The same questions all day | Price, size and stock are typed by hand each time | The assistant answers them from the catalogue |
 | Orders arrive as chat messages | Copied by hand into a notebook, stock is guessed | The order is created inside the chat and stock goes down |
-| One customer, two accounts | Treated as two people, history is lost | One profile with a handle per channel, and merge suggestions |
 | Fake or refused cash-on-delivery orders | The shop pays for the returned parcel and forgets who it was | A risk flag, shown before that customer's next order |
+| The same questions all day | Price, size and stock are typed by hand each time | The assistant answers them from the catalogue |
+| One customer, two accounts | Treated as two people, history is lost | One profile with a handle per channel, and merge suggestions |
+| Chats are spread over three apps | Someone checks each app in turn, and messages get missed | One inbox for every channel |
 
 ### What shops use today, and why it falls short
 
 - **Three apps and a notebook.** Nothing connects the chat, the customer and the order.
+- **Meta Business Suite.** A free inbox for Messenger, Instagram and WhatsApp. It solves the
+  "three apps" problem, but it has no stock, no order status and no record of refused parcels.
 - **Auto-reply bots.** They send a fixed message when they see a keyword. They don't know the stock
   or the price, they can't create an order, and when they can't help the customer is stuck.
 - **Support platforms built for companies.** They assume a support team and an online store to
   connect to, which is too much for a shop of two or three people.
 
-Closr is that last kind of platform, cut down to what one small shop needs.
+Closr is that last kind of platform, cut down to what one small shop needs. A shared inbox already
+exists, so the inbox is not what makes Closr different. The order in the chat, answers from live
+stock and the risk flag are.
 
 ## How Closr works
 
@@ -65,22 +72,25 @@ flowchart LR
 |---|---|---|
 | **Inbox** | One inbox for three channels · the assistant answers first · hand-off with the reason · agent assignment and replies | New messages appear without a refresh · an OpenAI model as a second reply strategy |
 | **Customers** | One profile across channels · merge suggestions on a matching phone or email · risk flag after a refused parcel | One timeline of chats and orders |
-| **Orders** | Products with variants, stock, photo and post link · order created in the chat · orders page with delivery status, which the assistant can read | Export of the delivery list for the courier |
+| **Orders** | Products with variants, stock, photo and post link · order created in the chat · orders page where an order is marked delivered or refused, which the assistant can read | Export of the delivery list for the courier |
 
-Built together: login (owner and agent), the channel simulator with its "write as a customer" panel,
-demo data, and a strip of three numbers (answered by the assistant, waiting for an agent, orders today).
+Built together: login (owner and agent), the channel simulator with its "write as a customer" panel
+and demo data. If there is time: a strip of three numbers (answered by the assistant, waiting for an
+agent, orders today).
 
-### Compared with an auto-reply bot
+### Compared with what shops use today
 
-| | Typical auto-reply bot | Closr |
-|---|---|---|
-| Price and stock in the answer | Fixed text that goes stale | Read live from the catalogue |
-| Taking the order | Sends a link or "write to us" | Created inside the chat |
-| When it can't help | Often a dead end | Handed to a person, with the reason |
-| Knowing the customer | Every chat starts from zero | One profile across channels, with past orders |
-| Refused orders | No memory of them | Risk flag before the next order |
-| After the order | Nothing | Orders page, delivery status, numbers |
-| Auto-reply to a comment under a post | Yes | Not in Closr |
+| | Typical auto-reply bot | Meta Business Suite | Closr |
+|---|---|---|---|
+| Orders created in the chat, tied to stock | Sends a link or "write to us" | Catalog and cart, but no stock or order status | Order made in the chat, stock goes down |
+| Warning about refused cash-on-delivery orders | No memory of them | None | Risk flag before the next order |
+| Price and stock in the answer | Fixed text that goes stale | Saved replies, picked by hand | Read live from the catalogue |
+| One customer across accounts, with past orders | Every chat starts from zero | Labels and notes by hand, no order history | One profile, merge suggestions |
+| Passing a chat to a person | Often a dead end | A person answers everything | Only when needed, with the reason |
+| One inbox for Instagram, Facebook and WhatsApp | Usually one channel | Yes, and free | Yes |
+| Auto-reply to a comment under a post | Yes | Simple automations | Not in Closr |
+
+The Meta column is based on public descriptions and may differ by country.
 
 ## Documentation
 
