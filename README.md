@@ -124,6 +124,33 @@ Orders ─▶ Customers      is this customer flagged? record a refused parcel
 **Design patterns:** Façade (each module's `I*Service`), Adapter (one `IChannel` for every channel),
 Factory Method (choosing the channel adapter), Strategy (reply generation and hand-off rules).
 
+## The assistant
+
+The assistant sits behind one interface, `IReplyStrategy`, with two implementations:
+
+| Strategy | Role |
+|---|---|
+| Keyword rules | The default. Used by the tests, and the fallback when the model is unavailable |
+| OpenAI model | An extra for the showcase, added after the rules work |
+
+- Facts come from the catalogue. The code looks up the price, stock or order status in Orders and
+  passes them to the strategy. The model writes the sentence and never guesses a price.
+- The hand-off rules and the confidence check are plain code and run with either strategy.
+- The API key is read from the `OPENAI_API_KEY` environment variable (or `dotnet user-secrets`).
+  It is never committed. Without a key, Closr uses the keyword rules.
+
+## Channels
+
+Every channel is an adapter behind `IChannel` (`receive`, `send`), so Inbox never knows which one
+it is talking to. Adding a channel means adding one class.
+
+| Channel | Status | What the shop would need |
+|---|---|---|
+| Simulator | In the project | Nothing. It plays the customer in the demo |
+| Instagram, Facebook | Later | A business account approved with Meta |
+| WhatsApp | Later | A business number on WhatsApp's business platform |
+| Web chat | Later | One line of code pasted on the shop's website |
+
 ## Repository layout
 
 ```
@@ -165,3 +192,8 @@ their own row to this table.
 
 Authentication, configuration, the channel simulator and the project skeleton are shared work and do not
 count as a module.
+
+## Out of scope
+
+Real Instagram, Facebook or WhatsApp connections · online payments · more than one shop · a mobile
+app · a courier connection · a full analytics page · email as a channel.
