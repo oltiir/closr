@@ -1,28 +1,86 @@
 # Closr
 
-A shared inbox and lightweight CRM for small shops that sell through social media and messaging apps
-(Instagram, Facebook, WhatsApp). Every customer message from every channel lands in one place,
-the shop's agents answer it with AI-suggested replies, and a chat turns into a confirmed cash-on-delivery
-order without leaving the conversation.
+A shared inbox and light CRM for small shops that sell through Instagram, Facebook and WhatsApp.
+Closr puts every chat in one place, answers the routine questions on its own, hands the rest to a
+person, and turns a chat into a cash-on-delivery order.
 
 Course project for **Dizajni i Sistemit të Softuerit** (UBT, 2026).
 
 ## The problem
 
-A typical local online shop sells from an Instagram page and a WhatsApp number. Orders arrive as chat
-messages, the same customer writes from two different accounts, prices and sizes are repeated by hand
-hundreds of times a day, and fake or unreachable cash-on-delivery orders cost real money in returned parcels.
+A small local shop sells from an Instagram page, a Facebook page and a WhatsApp number. It runs on
+those three apps plus a notebook or a spreadsheet.
 
-## What Closr does
+| The shop's problem | How it is handled today | What Closr does |
+|---|---|---|
+| Chats are spread over three apps | Someone checks each app in turn, and messages get missed | One inbox for every channel |
+| The same questions all day | Price, size and stock are typed by hand each time | The assistant answers them from the catalogue |
+| Orders arrive as chat messages | Copied by hand into a notebook, stock is guessed | The order is created inside the chat and stock goes down |
+| One customer, two accounts | Treated as two people, history is lost | One profile with a handle per channel, and merge suggestions |
+| Fake or refused cash-on-delivery orders | The shop pays for the returned parcel and forgets who it was | A risk flag, shown before that customer's next order |
 
-- **Unified inbox**: one conversation list across all connected channel accounts, assigned to agents.
-- **Customer identity**: one customer profile across channels, with suggested merges when the same phone,
-  email or name shows up on another handle.
-- **AI assistant**: suggested replies with detected intent and confidence; the agent accepts or edits them.
-- **Orders**: products with sizes, prices and stock; cash-on-delivery orders created straight from the chat.
-- **Risk flags**: mark customers with failed or suspicious orders so agents confirm before shipping.
-- **Channel simulator**: simulated channels and customers (with delay and failure rate) so the system can be
-  demonstrated without real Meta/WhatsApp API access.
+### What shops use today, and why it falls short
+
+- **Three apps and a notebook.** Nothing connects the chat, the customer and the order.
+- **Auto-reply bots.** They send a fixed message when they see a keyword. They don't know the stock
+  or the price, they can't create an order, and when they can't help the customer is stuck.
+- **Support platforms built for companies.** They assume a support team and an online store to
+  connect to, which is too much for a shop of two or three people.
+
+Closr is that last kind of platform, cut down to what one small shop needs.
+
+## How Closr works
+
+```mermaid
+flowchart LR
+  M[Customer message] --> I[Inbox finds the customer<br/>and the conversation]
+  I --> R{Hand-off<br/>rule fires?}
+  R -- no --> A[Assistant answers<br/>from catalogue data]
+  A --> C{Confident?}
+  C -- yes --> S[Answer sent,<br/>marked automatic]
+  C -- no --> W[Waiting for agent]
+  R -- yes --> W
+  W --> G[Agent replies and<br/>creates the order]
+  G --> O[Confirmed → with courier →<br/>delivered or refused]
+```
+
+1. A message arrives from a channel. Inbox asks Customers who the sender is and finds or opens the conversation.
+2. Three hand-off rules run first: the customer asks for a person, the message is a complaint, or the
+   assistant has already answered three times.
+3. Otherwise the assistant answers. It handles price, size, stock and order status, using data from Orders.
+4. A confidence check decides: a confident answer is sent and marked as automatic. Anything else is
+   kept as a suggestion and the conversation is handed off.
+5. On hand-off the conversation waits for an agent, and the reason is saved with it.
+6. The agent sees the customer's orders and risk flag, replies, and creates the cash-on-delivery order in the chat.
+7. The shop sends the delivery list to its own courier or the post, then marks the order delivered or refused.
+8. A refused parcel puts a risk flag on the customer.
+
+**Conversation states:** with assistant → waiting for agent → with agent → resolved. A new message reopens a resolved conversation.
+
+**Order states:** confirmed → with courier → delivered or refused.
+
+## What it does, by module
+
+| Module | In the project | If there is time |
+|---|---|---|
+| **Inbox** | One inbox for three channels · the assistant answers first · hand-off with the reason · agent assignment and replies | New messages appear without a refresh · an OpenAI model as a second reply strategy |
+| **Customers** | One profile across channels · merge suggestions on a matching phone or email · risk flag after a refused parcel | One timeline of chats and orders |
+| **Orders** | Products with variants, stock, photo and post link · order created in the chat · orders page with delivery status, which the assistant can read | Export of the delivery list for the courier |
+
+Built together: login (owner and agent), the channel simulator with its "write as a customer" panel,
+demo data, and a strip of three numbers (answered by the assistant, waiting for an agent, orders today).
+
+### Compared with an auto-reply bot
+
+| | Typical auto-reply bot | Closr |
+|---|---|---|
+| Price and stock in the answer | Fixed text that goes stale | Read live from the catalogue |
+| Taking the order | Sends a link or "write to us" | Created inside the chat |
+| When it can't help | Often a dead end | Handed to a person, with the reason |
+| Knowing the customer | Every chat starts from zero | One profile across channels, with past orders |
+| Refused orders | No memory of them | Risk flag before the next order |
+| After the order | Nothing | Orders page, delivery status, numbers |
+| Auto-reply to a comment under a post | Yes | Not in Closr |
 
 ## Documentation
 
