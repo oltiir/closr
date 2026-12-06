@@ -93,13 +93,13 @@ flowchart TB
 
 ## Team
 
-Each member commits their own module from their own account and adds their own row.
+Each member commits their own module from their own account and fills in their own row.
 
 | Member | GitHub | Module | Packages / classes |
 |:--|:--|:--|:--|
-| Olti Ramadani | @oltiir | _TBD_ | _TBD_ |
-| _TBD_ | | _TBD_ | _TBD_ |
-| _TBD_ | | _TBD_ | _TBD_ |
+| Olti Ramadani | [@oltiir](https://github.com/oltiir) | _TBD_ | _TBD_ |
+| Drilon Hysenaj | [@drilonhysenaj](https://github.com/drilonhysenaj) | _TBD_ | _TBD_ |
+| Edmond Mehmeti | [@edmondubt](https://github.com/edmondubt) | _TBD_ | _TBD_ |
 
 Login, configuration, the channel simulator and the project skeleton are shared work.
 
