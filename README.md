@@ -88,7 +88,7 @@ Work follows the order the course requires: conceptual model → SAD → DDD →
 
 | Deliverable | Folder | Status |
 |---|---|---|
-| 1. Conceptual model (UML class diagram + description) | [`docs/01-conceptual-model`](docs/01-conceptual-model) | diagram drafted |
+| 1. Conceptual model (UML class diagram + description) | [`docs/01-conceptual-model`](docs/01-conceptual-model) | draft, being trimmed to 10 classes |
 | 2. Software Architecture Document (SAD) | [`docs/02-sad`](docs/02-sad) | not started |
 | 3. Detailed Design Document (DDD) | [`docs/03-ddd`](docs/03-ddd) | not started |
 | 4. Implementation | [`backend/`](backend), [`frontend/`](frontend) | not started |
@@ -109,13 +109,20 @@ runs through all three layers. The layers are separate .NET projects, so the com
 └──────────────────────────────────────────┘
 ```
 
+**Three modules, one per member:** Inbox, Customers and Orders. The assistant is part of Inbox.
 Modules talk to each other only through their service interfaces in the business layer, and the
-dependencies point one way: Inbox → Customers, Inbox → Assistant → Orders → Customers.
+dependencies point one way:
+
+```
+Inbox ──▶ Customers      who is this sender?
+Inbox ──▶ Orders         price, stock, order status
+Orders ─▶ Customers      is this customer flagged? record a refused parcel
+```
 
 **Stack:** ASP.NET Core Web API · React (Vite) · PostgreSQL (EF Core / Npgsql)
 
-**Design patterns:** Façade (each module's `I*Service`), Adapter (one `IChannel` for Instagram /
-WhatsApp / simulator), Factory Method (choosing the channel adapter), Strategy (reply generation).
+**Design patterns:** Façade (each module's `I*Service`), Adapter (one `IChannel` for every channel),
+Factory Method (choosing the channel adapter), Strategy (reply generation and hand-off rules).
 
 ## Repository layout
 
@@ -127,12 +134,12 @@ closr/
 │   └── 03-ddd/
 ├── backend/
 │   ├── Closr.sln
-│   ├── Closr.Api/          Controllers/{Inbox,Customers,Orders,Assistant}Controller.cs, Hubs/
-│   ├── Closr.Business/     Inbox/  Customers/  Orders/  Assistant/
-│   ├── Closr.Data/         ClosrDbContext.cs, Migrations/, Inbox/  Customers/  Orders/  Assistant/
+│   ├── Closr.Api/          Controllers/{Inbox,Customers,Orders}Controller.cs, Hubs/
+│   ├── Closr.Business/     Inbox/ (with Assistant/ and Channels/)  Customers/  Orders/
+│   ├── Closr.Data/         ClosrDbContext.cs, Migrations/, Inbox/  Customers/  Orders/
 │   └── Closr.Tests/
 ├── frontend/
-│   └── src/modules/        inbox/  customers/  orders/  assistant/
+│   └── src/modules/        inbox/  customers/  orders/
 └── docker-compose.yml      PostgreSQL for local development
 ```
 
@@ -141,16 +148,20 @@ traced straight to its code.
 
 ## Responsibilities
 
-One module per member; each member commits their own module from their own GitHub account.
+One module per member. Each member commits their own module from their own GitHub account and adds
+their own row to this table.
 
 | Member | GitHub | Module | Packages / classes |
 |---|---|---|---|
 | Olti Ramadani | @oltiir | _TBD_ | _TBD_ |
-| | | | |
+| _TBD_ | | _TBD_ | _TBD_ |
+| _TBD_ | | _TBD_ | _TBD_ |
 
-Modules (one per member): **Inbox** (channels, conversations, messages) · **Orders** (products,
-stock, COD orders) · **Customers** (profiles across channels, merge suggestions, risk flags) ·
-**AI Assistant** (intent detection, reply suggestions). With 2 members: Inbox + Orders; 3: + Customers;
-4: + AI Assistant.
+| Module | Model classes | Folders |
+|---|---|---|
+| Inbox | Agent, Conversation, Message, ReplySuggestion | `Inbox/` in each layer, `frontend/src/modules/inbox` |
+| Customers | Customer, ChannelIdentity, RiskFlag | `Customers/` in each layer, `frontend/src/modules/customers` |
+| Orders | Product, Order, OrderItem | `Orders/` in each layer, `frontend/src/modules/orders` |
+
 Authentication, configuration, the channel simulator and the project skeleton are shared work and do not
 count as a module.
