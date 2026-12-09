@@ -67,6 +67,19 @@ and volume number.
 Shops with a full web store, online payments or a large support team are not the target. They are
 already served by e-commerce platforms and support tools.
 
+### 1.4 What shops use today
+
+| Today's tool | What it does well | Where it falls short |
+|:--|:--|:--|
+| Three apps and a notebook | Free, nothing to learn | Messages get lost between apps; orders are not tied to stock; no customer history |
+| Auto-reply bots | Answer at any hour | Fixed text, so no live price or stock; no hand-off to a person; no orders |
+| Meta Business Suite | One inbox for Instagram and Facebook | No orders, no stock, no risk flag, no assistant that knows the catalogue |
+| Support platforms built for companies | Strong inbox, assistant and hand-off | Built for large teams and tickets, not for selling; too costly and complex for a small shop |
+
+Closr takes the inbox, the assistant and the hand-off from an existing support platform, and adds
+what a shop that sells in chats needs: orders in the chat, live stock in the answers, and a risk
+flag for refused parcels.
+
 ## 2. Architectural models
 
 ### 2.1 Architectural style
