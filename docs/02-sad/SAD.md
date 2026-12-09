@@ -24,7 +24,26 @@ scenario, so this document has both.
 
 ## 1. Product overview
 
-_To be written._
+### 1.1 Vision
+
+Small shops sell through Instagram, Facebook and WhatsApp. The customer asks in a chat, the shop
+answers by hand, and the order ends up in a notebook or a spreadsheet. The same questions about
+price, stock and delivery come in again and again, and nothing links a chat to the order it led to.
+
+Closr is one inbox for shops that sell in chats. Every message from every channel arrives in one
+place. An assistant answers the easy questions (price, stock, order status) from the shop's live
+catalogue. When a question is not easy, a person takes over. The agent creates the order inside the
+conversation, stock goes down, and the shop follows the order until it is delivered or refused.
+
+The product goals are:
+
+- **Answer first.** A customer who asks about price or stock gets an answer at once, at any hour.
+- **Hand off cleanly.** The assistant stops and passes the chat to a person when the customer asks
+  for one, complains, or has already been answered three times.
+- **Order in the chat.** A conversation turns into a cash-on-delivery order without leaving the
+  inbox, tied to real stock.
+- **Know the customer.** One profile per customer across channels, with a risk flag for a customer
+  who has refused a parcel before.
 
 ## 2. Architectural models
 
