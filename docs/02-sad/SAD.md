@@ -312,4 +312,39 @@ problem domain.
 
 ## 5. Architectural design rationale
 
-_To be written._
+### 5.1 The problem and the constraints
+
+- Three members, three modules, about two weeks. Each member builds one module from the controller
+  to the database, so the design must split cleanly by module.
+- Modules are not separate applications (course requirements, 3.2), and MVC is not allowed.
+- The system is interactive: every action by the agent or the customer is a request that waits for
+  an answer.
+- Channels will change. The project uses a simulator, and real channels come later, so adding a
+  channel must not touch the inbox logic.
+- The business rules (hand-off, stock, risk) must be testable without a web server or a database.
+
+### 5.2 Alternatives considered
+
+| Style | Why it was not chosen |
+|:--|:--|
+| Hexagonal / Clean | Good for swapping channels, but ports and use-case layers for every module are more ceremony than the time allows. The useful part is kept: channels sit behind an adapter (`IChannel`). |
+| Event-driven | Agent actions are request and response. Event flows are hard to trace and debug, and would hide the order of steps the demo has to show. |
+| Shared-data | Modules would couple through shared tables, so one member's schema change would break another member's module. |
+| Pipe-and-filter | Suits batch processing, not an interactive inbox where an agent takes over mid-conversation. |
+| Microservices | The course requirements say modules are not separate applications; it would also add deployment work with no benefit at this size. |
+| MVC | Not allowed by the course. |
+
+### 5.3 Why strict layered
+
+- **It splits by module and by layer at the same time.** Each member owns one vertical slice, and
+  the layers are the same for everyone.
+- **The compiler enforces it.** The layers are separate projects with one-way references, so a
+  wrong call does not build. This keeps the design honest without code reviews.
+- **The rules live in one place.** Business rules sit in `Closr.Business` and can be unit tested
+  with fake repositories.
+- **It leaves room to grow.** New channels come in as new `IChannel` adapters chosen by the factory,
+  and a new reply strategy (for example a language model) comes in behind `IReplyStrategy`, with
+  the keyword rules kept as the fallback.
+
+The four design patterns that support this (Façade, Adapter, Factory Method, Strategy) are
+described in the DDD.
