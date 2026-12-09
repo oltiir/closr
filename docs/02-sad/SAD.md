@@ -45,6 +45,28 @@ The product goals are:
 - **Know the customer.** One profile per customer across channels, with a risk flag for a customer
   who has refused a parcel before.
 
+### 1.2 Stakeholders
+
+| Stakeholder | Interest in Closr |
+|:--|:--|
+| Shop owner | Fewer lost sales, orders tied to stock, fewer refused parcels |
+| Agent (shop staff) | One inbox instead of three apps, the customer's history next to the chat |
+| Customer | A fast and correct answer about price, stock and their order, in the app they already use |
+| Courier | Correct address and phone on every order, fewer failed deliveries |
+| Developers (the team) | A design that is easy to split into modules and to extend with new channels |
+| Course staff | A system that follows the requirements and the chosen architectural style |
+
+### 1.3 Target market
+
+Closr is for small shops, one to five people, that sell mostly through social media chats and
+deliver with cash on delivery. This is common in Kosovo and the region, where many shops have no
+web store and the chat is the store. Typical shops sell clothes, cosmetics, books and collectibles.
+The demo shop in this project is a manga shop, where a product is one volume, found by series name
+and volume number.
+
+Shops with a full web store, online payments or a large support team are not the target. They are
+already served by e-commerce platforms and support tools.
+
 ## 2. Architectural models
 
 ### 2.1 Architectural style
