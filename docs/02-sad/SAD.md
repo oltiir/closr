@@ -279,7 +279,36 @@ target. _To be chosen from the table above._
 
 ## 4. Mapping between models
 
-_To be written._
+The conceptual model (Phase 1) has ten classes. Each class belongs to exactly one module, and the
+module owns its data in the data layer. No module reads another module's tables; it asks the other
+module's service.
+
+| Conceptual class | Module | Business package | Data package |
+|:--|:--|:--|:--|
+| Agent | Inbox | `Closr.Business.Inbox` | `Closr.Data.Inbox` |
+| Conversation | Inbox | `Closr.Business.Inbox` | `Closr.Data.Inbox` |
+| Message | Inbox | `Closr.Business.Inbox` | `Closr.Data.Inbox` |
+| ReplySuggestion | Inbox | `Closr.Business.Inbox.Assistant` | `Closr.Data.Inbox` |
+| Customer | Customers | `Closr.Business.Customers` | `Closr.Data.Customers` |
+| ChannelIdentity | Customers | `Closr.Business.Customers` | `Closr.Data.Customers` |
+| RiskFlag | Customers | `Closr.Business.Customers` | `Closr.Data.Customers` |
+| Product | Orders | `Closr.Business.Orders` | `Closr.Data.Orders` |
+| Order | Orders | `Closr.Business.Orders` | `Closr.Data.Orders` |
+| OrderItem | Orders | `Closr.Business.Orders` | `Closr.Data.Orders` |
+
+The static and dynamic models match: every arrow between modules in the package diagram (2.2) is a
+call in the sequence diagram (2.3).
+
+| Dependency | Used for | Call in the sequence diagram |
+|:--|:--|:--|
+| Inbox → Customers | Who is writing? | `ResolveCustomer` |
+| Inbox → Orders | Price, stock and order status in the answer | `GetProductInfo` |
+| Orders → Customers | Risk check before an order, risk flag after a refusal | `IsRisky` |
+
+The software classes that are not in the conceptual model (`IChannel`, `SimulatorChannel`,
+`ChannelFactory`, `IReplyStrategy`, `KeywordReplyStrategy`) belong to the Inbox module. They were
+left out of the conceptual model on purpose, because they describe the solution and not the
+problem domain.
 
 ## 5. Architectural design rationale
 
