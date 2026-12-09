@@ -178,7 +178,57 @@ DDD.
 
 ### 2.3 Dynamic model
 
-_To be written._
+Sequence diagram of one incoming message. It covers all three modules and the two outcomes: the
+assistant answers, or the chat is handed off to an agent who replies and creates the order.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Cu as Customer
+  participant Ch as SimulatorChannel
+  participant In as InboxService
+  participant Cs as CustomerService
+  participant As as Assistant (IReplyStrategy)
+  participant Or as OrderService
+  actor Ag as Agent
+
+  Cu->>Ch: sends message
+  Ch->>In: ReceiveMessage(channel, handle, text)
+  In->>Cs: ResolveCustomer(channel, handle)
+  Cs-->>In: customer (+ risk flag)
+  In->>In: find or open conversation, save message
+
+  alt no hand-off rule fires
+    In->>As: Suggest(message, conversation)
+    As->>Or: GetProductInfo(series, volume)
+    Or-->>As: price, stock
+    As-->>In: reply + confidence
+    alt confident
+      In->>Ch: Send(reply)
+      Ch-->>Cu: answer
+    else not confident
+      In->>In: mark "waiting for agent", reason = low confidence
+    end
+  else asks for a person, complains, or third answer
+    In->>In: mark "waiting for agent", save the reason
+  end
+
+  Ag->>In: Reply(conversation, text)
+  In->>Ch: Send(text)
+  Ch-->>Cu: agent's answer
+  Ag->>Or: CreateOrder(customer, items)
+  Or->>Cs: IsRisky(customer)
+  Cs-->>Or: risk flag
+  Or->>Or: check and reduce stock
+  Or-->>Ag: order created
+```
+
+The whole flow up to delivery is: message → answer or hand-off → order → delivered or refused.
+When an order is marked refused, `OrderService` tells `CustomerService`, which raises the risk flag
+shown before that customer's next order.
+
+The operation names are provisional. Each module owner fixes them in the module's interface
+(sections 2.4–2.6).
 
 ### 2.4 Module Inbox
 
