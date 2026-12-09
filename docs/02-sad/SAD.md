@@ -244,7 +244,38 @@ _Module owner: DeSCRIPTR and interface._
 
 ## 3. Quality attributes and utility tree
 
-_To be written._
+The utility tree goes from the root, **Utility**, to the quality attributes and then to concrete
+scenarios. Every scenario is rated with a pair **(importance, difficulty)**, each H, M or L.
+Each member adds at least two scenarios, for their own module.
+
+```mermaid
+flowchart LR
+  U((Utility)) --> P[Performance]
+  U --> A[Availability]
+  U --> M[Modifiability]
+  U --> C[Correctness]
+  U --> Us[Usability]
+  U --> S[Security]
+```
+
+| Quality attribute | Refinement | Scenario | (Imp., Diff.) | Member |
+|:--|:--|:--|:-:|:--|
+| Performance | Answer time | _to be added_ | | |
+| Availability | Assistant fallback | _to be added_ | | |
+| Modifiability | New channel | _to be added_ | | |
+| Correctness | Stock and orders | _to be added_ | | |
+| Usability | Agent hand-off | _to be added_ | | |
+| Security | Agent login, API key | _to be added_ | | |
+
+Ideas ready to be taken:
+
+- Adding a channel takes one new class behind `IChannel` and no change to `InboxService`.
+- The model is unavailable, and the keyword rules answer instead.
+
+### 3.1 Scenario in detail
+
+One scenario is written out in full: initial state → activity → final state, with a measurable
+target. _To be chosen from the table above._
 
 ## 4. Mapping between models
 
