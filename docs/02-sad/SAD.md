@@ -117,7 +117,64 @@ Inbox → Customers, Inbox → Orders, Orders → Customers.
 
 ### 2.2 Static model
 
-_To be written._
+Package diagram: the three modules in the three layers. Solid arrows are "uses" dependencies.
+Arrows inside a layer are calls through a service interface; arrows between layers go only down.
+
+```mermaid
+flowchart TB
+  subgraph API["Closr.Api · presentation"]
+    IC[Controllers.Inbox]
+    CC[Controllers.Customers]
+    OC[Controllers.Orders]
+  end
+
+  subgraph BUS["Closr.Business · business"]
+    subgraph INB["Inbox"]
+      IS[InboxService]
+      AS[Assistant<br/>IReplyStrategy · hand-off rules]
+      CH[Channels<br/>IChannel · SimulatorChannel · ChannelFactory]
+    end
+    CS[Customers<br/>ICustomerService]
+    OS[Orders<br/>IOrderService]
+  end
+
+  subgraph DAT["Closr.Data · data"]
+    IR[Inbox repositories]
+    CR[Customers repositories]
+    OR[Orders repositories]
+  end
+
+  DB[(PostgreSQL)]
+
+  IC --> IS
+  CC --> CS
+  OC --> OS
+
+  IS --> AS
+  IS --> CH
+  IS --> CS
+  IS --> OS
+  OS --> CS
+
+  IS --> IR
+  CS --> CR
+  OS --> OR
+
+  IR --> DB
+  CR --> DB
+  OR --> DB
+```
+
+| Package | Contains |
+|:--|:--|
+| `Closr.Business.Inbox` | `IInboxService`, `InboxService`, conversation and hand-off logic |
+| `Closr.Business.Inbox.Assistant` | `IReplyStrategy`, `KeywordReplyStrategy`, the hand-off rules |
+| `Closr.Business.Inbox.Channels` | `IChannel`, `SimulatorChannel`, `ChannelFactory` |
+| `Closr.Business.Customers` | `ICustomerService`, customer resolution, merge suggestion, risk flag |
+| `Closr.Business.Orders` | `IOrderService`, catalogue lookups, orders, stock, delivery status |
+
+The class names are the skeleton's names. Each module owner fixes the final list of classes in the
+DDD.
 
 ### 2.3 Dynamic model
 
