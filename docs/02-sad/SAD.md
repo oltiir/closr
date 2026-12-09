@@ -84,7 +84,36 @@ flag for refused parcels.
 
 ### 2.1 Architectural style
 
-_To be written._
+Closr uses one style: **strict layered**. A layer calls only the layer directly below it, never a
+layer above and never a layer two steps down.
+
+| Layer | Project | Responsibility |
+|:--|:--|:--|
+| Presentation | `Closr.Api` (+ React frontend) | Web API controllers; turns HTTP requests into service calls and results into JSON |
+| Business | `Closr.Business` | Services, business rules, the assistant, the channel adapters |
+| Data | `Closr.Data` | Repositories over PostgreSQL (EF Core + Npgsql) |
+
+The layers are separate .NET projects. `Closr.Api` references `Closr.Business`, and
+`Closr.Business` references `Closr.Data`. No reference goes the other way, so the compiler rejects
+any call that breaks the layering.
+
+**Why this style serves the product.** Closr is an interactive system: an agent or a simulated
+customer sends a request and waits for the answer. Most of the logic is business rules (hand-off,
+stock, risk) over stored data. A layered design keeps these rules in one layer, apart from HTTP and
+from SQL, so they can be tested alone and each module can be built by one member from top to bottom.
+
+**Where each module sits.** A module is not a layer. Each of the three modules runs through all
+three layers and has the same folder name in each:
+
+| Module | `Closr.Api` | `Closr.Business` | `Closr.Data` |
+|:--|:--|:--|:--|
+| Inbox | `Controllers/Inbox` | `Inbox/` (with `Assistant/` and `Channels/`) | `Inbox/` |
+| Customers | `Controllers/Customers` | `Customers/` | `Customers/` |
+| Orders | `Controllers/Orders` | `Orders/` | `Orders/` |
+
+Modules talk to each other only through service interfaces in the business layer, for example
+`InboxService` calls `ICustomerService`. Dependencies point one way:
+Inbox → Customers, Inbox → Orders, Orders → Customers.
 
 ### 2.2 Static model
 
