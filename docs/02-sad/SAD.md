@@ -366,7 +366,7 @@ _Figure 2.6-2 Order states_
   never `Product` or `Order` directly. The classes inside the module can change without touching
   the other modules (information hiding).
 - **Stock goes down when the order is created, not when it goes to the courier.** Two agents can
-  sell the last bottle in two chats at the same time. If the stock went down later, both orders
+  sell the last copy of a volume in two chats at the same time. If the stock went down later, both orders
   would be accepted and one could not be sent. Reducing it in `CreateOrder` makes the second order
   fail with `OutOfStockException` while the customer is still in the chat.
 - **`OrderItem` keeps the price of the moment.** When the shop changes a price, old orders keep the
@@ -400,7 +400,7 @@ flowchart LR
 | Performance | Answer time | _to be added_ | | |
 | Availability | Assistant fallback | _to be added_ | | |
 | Modifiability | New channel | _to be added_ | | |
-| Correctness | Stock and orders | Two agents create an order for the last bottle of a product at the same moment, in two chats. Exactly one order is created; the other agent gets "out of stock" within 1 s, and the stock never goes below 0. | (H, M) | Drilon |
+| Correctness | Stock and orders | Two agents create an order for the last copy of a manga volume at the same moment, in two chats. Exactly one order is created; the other agent gets "out of stock" within 1 s, and the stock never goes below 0. | (H, M) | Drilon |
 | Correctness | Refused parcels | The shop records a parcel as refused. In the same operation the stock of every item goes back up and the customer is flagged, so the next order for that customer shows the risk warning in 100% of cases. | (H, L) | Drilon |
 | Usability | Agent hand-off | _to be added_ | | |
 | Security | Agent login, API key | _to be added_ | | |
@@ -421,7 +421,7 @@ target. The chosen scenario is **Correctness → Stock and orders** (Orders modu
 | Stimulus | Both press "Create order" for the same product at the same moment. |
 | Artifact | `IOrderService.CreateOrder` and the `Product` stock in the database. |
 | Environment | Normal operation, two agents logged in. |
-| Initial state | The product "Series A, 50 ml" has stock = 1. There are no open orders for it. |
+| Initial state | The product "One Piece, volume 3" has stock = 1. There are no open orders for it. |
 | Activity | Both requests reach `OrderService.CreateOrder`. Each checks the stock and reduces it inside one database transaction that locks the product row, so the second request waits for the first. |
 | Final state | One order is **Confirmed** and the stock is 0. The second request finds stock 0, creates no order and throws `OutOfStockException`; that agent sees "out of stock" and can offer another volume in the chat. |
 | Response measure | Over 100 test runs with two parallel requests: exactly one order each time, stock never below 0, and the second agent gets the answer within 1 s. |
