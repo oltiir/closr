@@ -11,7 +11,23 @@ being trimmed to these ten:
 | Customers | Customer, ChannelIdentity, RiskFlag |
 | Orders | Product, Order, OrderItem |
 
-Still to do for Requirement 1:
+## Class descriptions
+
+### Orders
+
+**Product** is one item the shop sells. In the demo shop it is one manga volume, with a series, a
+volume number, a price, a stock count, a photo and a link to its post.
+
+**Order** is one cash-on-delivery order that a customer places in a chat. It records the delivery
+address, the phone number, the total to collect and the status: confirmed, with courier, delivered
+or refused.
+
+**OrderItem** is one line of an order: a product, the quantity and the unit price at the time of the
+order. It exists only as part of its order, so an Order is composed of OrderItems.
+
+## Still to do
+
+For Requirement 1:
 
 - Trim the diagram to the ten classes, with at most ten associations, each named with a verb and with
   a multiplicity at both ends.
