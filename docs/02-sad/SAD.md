@@ -362,7 +362,7 @@ _Figure 2.6-2 Order states_
 
 #### 2.6.4 Design rationale
 
-- **One façade, `IOrderService`.** Inbox, Customers and the controllers see only this interface,
+- **One façade, `IOrderService`.** Inbox and the controllers see only this interface,
   never `Product` or `Order` directly. The classes inside the module can change without touching
   the other modules (information hiding).
 - **Stock goes down when the order is created, not when it goes to the courier.** Two agents can
