@@ -190,6 +190,7 @@ sequenceDiagram
   participant Cs as CustomerService
   participant As as Assistant (IReplyStrategy)
   participant Or as OrderService
+  participant Api as Controllers (Closr.Api)
   actor Ag as Agent
 
   Cu->>Ch: sends message
@@ -213,14 +214,17 @@ sequenceDiagram
     In->>In: mark "waiting for agent", save the reason
   end
 
-  Ag->>In: Reply(conversation, text)
+  Ag->>Api: POST reply
+  Api->>In: Reply(conversation, text)
   In->>Ch: Send(text)
   Ch-->>Cu: agent's answer
-  Ag->>Or: CreateOrder(customer, items)
+  Ag->>Api: POST order
+  Api->>Or: CreateOrder(customer, items)
   Or->>Cs: IsRisky(customer)
   Cs-->>Or: risk flag
   Or->>Or: check and reduce stock
-  Or-->>Ag: order created
+  Or-->>Api: order created
+  Api-->>Ag: order shown
 ```
 
 The whole flow up to delivery is: message → answer or hand-off → order → delivered or refused.
