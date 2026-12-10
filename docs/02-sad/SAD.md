@@ -11,6 +11,7 @@ scenario, so this document has both.
 ## Contents
 
 1. [Product overview](#1-product-overview)
+   - 1.1 Vision · 1.2 Stakeholders · 1.3 Target market · 1.4 What shops use today · 1.5 Assumptions and constraints
 2. [Architectural models](#2-architectural-models)
    - 2.1 Architectural style
    - 2.2 Static model
@@ -79,6 +80,26 @@ already served by e-commerce platforms and support tools.
 Closr takes the inbox, the assistant and the hand-off from an existing support platform, and adds
 what a shop that sells in chats needs: orders in the chat, live stock in the answers, and a risk
 flag for refused parcels.
+
+### 1.5 Assumptions and constraints
+
+**Assumptions**
+
+- One installation serves one shop. Several agents of that shop can log in at the same time.
+- Every order is paid in cash on delivery. Closr takes no online payments.
+- The shop sends parcels with one courier and records the result (delivered or refused) by hand.
+- Customers write in Albanian or English, in short messages about price, stock and orders.
+
+**Constraints**
+
+- The project uses simulated channels. Connecting to the real Instagram, Facebook and WhatsApp
+  APIs needs business verification that a course project cannot get in time.
+- The system is built with .NET (ASP.NET Core Web API), React and PostgreSQL.
+- The three modules run in one application. They are not separate services (course requirements, 3.2).
+- MVC is not allowed as the architectural style.
+- Three members, one module each, with the final hand-in on 25 December 2026.
+- The assistant must work without an external language model. A model may be added only as an
+  extra, behind the same interface.
 
 ## 2. Architectural models
 
