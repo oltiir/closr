@@ -265,7 +265,78 @@ _Module owner: Edmond Mehmeti. The owner writes the DeSCRIPTR description and th
 
 ### 2.6 Module Orders
 
-_Module owner: Drilon Hysenaj. The owner writes the DeSCRIPTR description and the interface._
+_Module owner: Drilon Hysenaj_
+
+The Orders module keeps the shop's catalogue and the orders made in chats. It answers questions
+about price and stock, creates cash-on-delivery orders, keeps stock correct, and follows each
+order until it is delivered or refused. Figure 2.6-1 shows its structure.
+
+```mermaid
+classDiagram
+  class IOrderService {
+    <<interface>>
+    +GetProductInfo(series : string, volume : int) ProductInfo
+    +CreateOrder(customerId : Guid, lines : OrderLine[*], address : string, phone : string, riskAcknowledged : bool) Order
+    +HandToCourier(orderId : Guid)
+    +RecordDelivery(orderId : Guid, outcome : DeliveryOutcome)
+    +GetOrderStatus(orderId : Guid) OrderStatus
+    +ListOrders(status : OrderStatus[0..1]) Order[*]
+  }
+  class OrderService
+  class Product
+  class Order
+  class OrderItem
+  IOrderService <|.. OrderService
+  OrderService ..> Product : uses
+  OrderService ..> Order : uses
+  Order *-- "1..*" OrderItem : contains
+  OrderItem --> "1" Product : refers to
+```
+_Figure 2.6-1 Orders module structure_
+
+#### 2.6.1 Module responsibilities
+
+| Module | Responsibilities |
+|:--|:--|
+| `IOrderService` / `OrderService` | Provide the façade of the module. Answer price and stock questions, create orders, move orders through their states, keep stock correct. |
+| `Product` | Hold one catalogue item: series, volume, price, stock, photo and post link. |
+| `Order` | Hold one cash-on-delivery order: customer, address, phone, status, total. |
+| `OrderItem` | Hold one line of an order: product, quantity and the price at the time of the order. |
+
+#### 2.6.2 Interface specification
+
+**Services provided.** Every operation whose precondition is violated throws an `ArgumentException`.
+
+| Service | | |
+|:--|:--|:--|
+| Get product information | Syntax | `GetProductInfo(series : string, volume : int) : ProductInfo` |
+| | Pre | `series` is not empty and `volume > 0`. |
+| | Post | Returns the price, stock, photo and post link of the volume, or `null` if the shop does not sell it. |
+| Create an order | Syntax | `CreateOrder(customerId : Guid, lines : OrderLine[*], address : string, phone : string, riskAcknowledged : bool) : Order` |
+| | Pre | `lines` is not empty, every quantity is > 0, `address` and `phone` are not empty. |
+| | Post | If every product has enough stock, the order is created in state **Confirmed**, the stock of each product goes down by its quantity and the total is computed. If any product lacks stock, no order is created, no stock changes, and `OutOfStockException` is thrown. If the customer is risky and `riskAcknowledged` is false, no order is created and `RiskNotAcknowledgedException` is thrown. |
+| Hand an order to the courier | Syntax | `HandToCourier(orderId : Guid)` |
+| | Pre | The order exists and is **Confirmed**. |
+| | Post | The order is **WithCourier**. Otherwise `InvalidOperationException` is thrown. |
+| Record the delivery result | Syntax | `RecordDelivery(orderId : Guid, outcome : DeliveryOutcome)` |
+| | Pre | The order exists and is **WithCourier**. |
+| | Post | The order is **Delivered** or **Refused**. On **Refused** the stock is returned. In both cases the result is sent to the Customers module. |
+| Get an order's status | Syntax | `GetOrderStatus(orderId : Guid) : OrderStatus` |
+| | Pre | None. |
+| | Post | Returns the current status, or `null` if the order does not exist. |
+| List orders | Syntax | `ListOrders(status : OrderStatus[0..1]) : Order[*]` |
+| | Pre | None. |
+| | Post | Returns the orders in that status, newest first, or every order if no status is given. |
+
+**Services required.**
+- `ICustomerService.IsRisky(customerId) : bool`: is this customer flagged for refused parcels?
+- `ICustomerService.RecordOrderOutcome(customerId, outcome)`: store a delivered or refused result, which raises the risk flag on a refusal.
+- `Closr.Data.Orders` repositories for products and orders.
+
+**Usage guide.** Inbox calls only `GetProductInfo` and `GetOrderStatus`, for the assistant's
+answers. The agent's order page calls the other operations through `Controllers/Orders`. An order
+always moves Confirmed → WithCourier → Delivered or Refused, so `HandToCourier` must come before
+`RecordDelivery`.
 
 ## 3. Quality attributes and utility tree
 
