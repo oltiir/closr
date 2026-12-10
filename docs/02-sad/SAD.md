@@ -379,6 +379,22 @@ _Figure 2.6-2 Order states_
 - **No online payment states.** Every order is cash on delivery (section 1.5), so the life of an
   order ends at the door: Delivered or Refused.
 
+#### 2.6.5 Collaborations
+
+| Caller | Calls | When |
+|:--|:--|:--|
+| Inbox | `IOrderService.GetProductInfo`, `GetOrderStatus` | The customer asks about a price, stock or an order. |
+| `Controllers/Orders` | `CreateOrder`, `HandToCourier`, `RecordDelivery`, `ListOrders` | The agent creates an order or works on the orders page. |
+| Orders | `ICustomerService.IsRisky` | Before an order is created. |
+| Orders | `ICustomerService.RecordOrderOutcome` | A parcel is delivered or refused. |
+
+#### 2.6.6 Properties
+
+- **Correctness:** the stock of a product never goes below 0, even when two agents order at the same time.
+- **Reliability:** saving the order and reducing the stock happen in one database transaction, so
+  either both happen or neither does.
+- **Performance:** when a product is out of stock, the agent gets the answer within 1 s (section 3.1).
+
 ## 3. Quality attributes and utility tree
 
 The utility tree goes from the root, **Utility**, to the quality attributes and then to concrete
