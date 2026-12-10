@@ -98,7 +98,7 @@ Each member commits their own module from their own account and fills in their o
 | Member | GitHub | Module | Packages / classes |
 |:--|:--|:--|:--|
 | Olti Ramadani | [@oltiir](https://github.com/oltiir) | _TBD_ | _TBD_ |
-| Drilon Hysenaj | [@drilonhysenaj](https://github.com/drilonhysenaj) | _TBD_ | _TBD_ |
+| Drilon Hysenaj | [@drilonhysenaj](https://github.com/drilonhysenaj) | Orders | `Closr.Api/Controllers/Orders`, `Closr.Business.Orders`, `Closr.Data.Orders`, `frontend/src/modules/orders` · Product, Order, OrderItem, `IOrderService` |
 | Edmond Mehmeti | [@edmondubt](https://github.com/edmondubt) | _TBD_ | _TBD_ |
 
 Login, configuration, the channel simulator and the project skeleton are shared work.
