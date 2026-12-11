@@ -97,7 +97,7 @@ flag for refused parcels.
 - The system is built with .NET (ASP.NET Core Web API), React and PostgreSQL.
 - The three modules run in one application. They are not separate services (course requirements, 3.2).
 - MVC is not allowed as the architectural style.
-- Three members, one module each, with the final hand-in on 25 December 2026.
+- Three members, one module each, with the final hand-in on 27 December 2026.
 - The assistant must work without an external language model. A model may be added only as an
   extra, behind the same interface.
 
