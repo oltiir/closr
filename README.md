@@ -97,7 +97,7 @@ Each member commits their own module from their own account and fills in their o
 
 | Member | GitHub | Module | Packages / classes |
 |:--|:--|:--|:--|
-| Olti Ramadani | [@oltiir](https://github.com/oltiir) | _TBD_ | _TBD_ |
+| Olti Ramadani | [@oltiir](https://github.com/oltiir) | Inbox | `Closr.Api/Controllers/Inbox`, `Closr.Business.Inbox` (with `.Assistant` and `.Channels`), `Closr.Data.Inbox`, `frontend/src/modules/inbox` · Agent, Conversation, Message, ReplySuggestion, `IInboxService`, `IReplyStrategy`, `IChannel` |
 | Drilon Hysenaj | [@drilonhysenaj](https://github.com/drilonhysenaj) | Orders | `Closr.Api/Controllers/Orders`, `Closr.Business.Orders`, `Closr.Data.Orders`, `frontend/src/modules/orders` · Product, Order, OrderItem, `IOrderService` |
 | Edmond Mehmeti | [@edmondubt](https://github.com/edmondubt) | _TBD_ | _TBD_ |
 
