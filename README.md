@@ -114,6 +114,50 @@ Work follows the order the course requires.
 | 3 | Detailed design document (DDD) | [`docs/03-ddd`](docs/03-ddd) | ⚪ not started |
 | 4 | Implementation | `backend/` · `frontend/` | ⚪ not started |
 
+## Run it locally
+
+Each member runs their own copy, with their own database in Docker.
+
+**You need:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (on Linux, Docker
+Engine with the Compose plugin), the [.NET 10 SDK](https://dotnet.microsoft.com/download) and
+[Node.js](https://nodejs.org) 20.19+ or 22.12+.
+
+```bash
+# 1. Start the database (from the repo root)
+docker compose up -d
+
+# 2. Start the API (http://localhost:5024)
+cd backend
+dotnet run --project Closr.Api
+
+# 3. Start the frontend (http://localhost:5173), in a second terminal
+cd frontend
+npm install
+npm run dev
+```
+
+The database is PostgreSQL 18 on `localhost:5432`, with database, user and password all `closr`.
+These are local-only settings: the port is open to your own machine, not the network. The API
+reads them from `ConnectionStrings:Closr` in `backend/Closr.Api/appsettings.Development.json`.
+
+| To… | Run |
+|:--|:--|
+| Check the database is up | `docker compose ps` (status shows `healthy`) |
+| Open a SQL prompt | `docker compose exec db psql -U closr -d closr` |
+| Stop it, keeping the data | `docker compose down` |
+| Wipe the data and start over | `docker compose down -v`, then `docker compose up -d` |
+
+**If port 5432 is taken** (for example by a PostgreSQL you installed yourself), copy `.env.example`
+to `.env` and set `POSTGRES_PORT=5433`. Then point the API at the new port without editing the
+committed file:
+
+```bash
+cd backend/Closr.Api
+dotnet user-secrets set "ConnectionStrings:Closr" "Host=localhost;Port=5433;Database=closr;Username=closr;Password=closr"
+```
+
+User secrets are stored outside the repo, so this stays on your machine.
+
 ## More detail
 
 <details>
