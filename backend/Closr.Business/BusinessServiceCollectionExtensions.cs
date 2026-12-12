@@ -15,4 +15,13 @@ public static class BusinessServiceCollectionExtensions
 
         return services;
     }
+
+    /// <summary>
+    /// Brings the database up to date with every module's migrations. The API calls this at startup
+    /// in development.
+    /// </summary>
+    public static void UpdateClosrDatabase(this IServiceProvider services)
+    {
+        services.MigrateClosrData();
+    }
 }

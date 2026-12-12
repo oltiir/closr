@@ -28,4 +28,16 @@ public class DatabaseSetupTests
 
         Assert.Equal(HealthStatus.Unhealthy, report.Status);
     }
+
+    [Fact]
+    public void UpdateClosrDatabase_WhenDatabaseIsUnreachable_SaysHowToStartIt()
+    {
+        var services = new ServiceCollection();
+        services.AddClosrBusiness("Host=localhost;Port=1;Database=closr;Username=closr;Password=closr;Timeout=2");
+        using var provider = services.BuildServiceProvider();
+
+        var error = Assert.Throws<InvalidOperationException>(() => provider.UpdateClosrDatabase());
+
+        Assert.Contains("docker compose up -d", error.Message);
+    }
 }
