@@ -198,3 +198,102 @@ Lookups only read. After each one, the stored data is the same as before.
 | **Signature** | `ListProducts() : ProductInfo[*]` |
 | **Description** | Lists the whole catalogue, for the stock page and the order form. |
 | **Behavior** | **pre:** none.<br>**post:** returns every volume with its current price and stock, sorted by series and then by volume. Volumes with stock 0 are included. |
+
+### 2.2 Packaging
+
+| Package | Contents | Visible to |
+|:--|:--|:--|
+| `Closr.Api/Controllers/Orders` | `OrdersController` | The frontend, over HTTP |
+| `Closr.Business/Orders` | `IOrderService`, `OrderService`, the records, `OrderStatus`, the two exceptions | `Closr.Api` and the other modules, through `IOrderService` |
+| `Closr.Data/Orders` | The repositories with their interfaces, the stored classes, `OrderState`, the table setup | `Closr.Business.Orders` only |
+| `frontend/src/modules/orders` | The order form, the orders page and the stock page | The other screens |
+
+`OrderService` and the repositories are registered as scoped services, so one HTTP request uses one
+database session.
+
+### 2.3 Algorithm: creating an order without overselling
+
+`CreateOrder` first checks the input, reads the products and asks Customers about the risk. Then
+`OrderRepository.TryCreate` does the following in one database transaction:
+
+1. Begin the transaction.
+2. For each line, in the order of the product ids, run:
+
+   ```sql
+   UPDATE orders.products
+   SET stock = stock - @quantity
+   WHERE id = @productId AND stock >= @quantity;
+   ```
+
+3. If a line changed 0 rows, that product lacks stock. Roll back and return false with the product.
+   `OrderService` throws `OutOfStockException(series, volume)`.
+4. Insert the order as Confirmed, with its items and the total.
+5. Commit and return true.
+
+**Why the stock stays correct.** The check and the change are one statement. When two agents order
+the last copy, PostgreSQL locks the product row for the first one. The second waits, then checks the
+condition again on the new value, finds stock 0 and changes no row.
+
+**Why the lines are sorted.** Two orders with the same two products in opposite order could each
+wait for the other. With one fixed order this cannot happen.
+
+`MarkRefusedAndReturnStock` works the same way: one transaction changes the state only if the order
+is still WithCourier, and then adds each quantity back to the stock.
+
+### 2.4 Data structures
+
+The tables are in the PostgreSQL schema `orders`.
+
+| Table | Columns | Rules |
+|:--|:--|:--|
+| `products` | id, series, volume, price, stock, photo_url, post_url | (series, volume) is unique · stock ≥ 0 |
+| `orders` | id, number, customer_id, address, phone, status, total, created_at | number is unique and given by the database |
+| `order_items` | id, order_id, product_id, quantity, unit_price | quantity > 0 · deleted together with its order |
+
+The rule stock ≥ 0 is a safety net. The algorithm in 2.3 already keeps it, but the database would
+also reject any other code that broke it. `customer_id` has no foreign key, because the customers
+table belongs to another module.
+
+## 3. Mapping between models
+
+**Conceptual model to classes**
+
+| Concept | Stored class | Given to callers as |
+|:--|:--|:--|
+| Product | `Product` | `ProductInfo` |
+| Order | `Order` | `OrderInfo` |
+| OrderItem | `OrderItem` | `OrderItemInfo` |
+
+**SAD module to packages**
+
+| SAD | Packages |
+|:--|:--|
+| Module Orders (section 2.6) | `Closr.Api/Controllers/Orders`, `Closr.Business/Orders`, `Closr.Data/Orders`, `frontend/src/modules/orders` |
+
+The other classes are not in the conceptual model, because they belong to the solution and not to the
+shop's world.
+
+## 4. Detailed design rationale
+
+- **One conditional `UPDATE` instead of read, check, write.** Reading the stock first and writing it
+  later leaves a gap in which another agent can sell the same copy. A lock in the C# code would close
+  the gap only while a single copy of the API is running.
+- **`TryCreate` returns false instead of throwing.** The data layer reports what happened, and the
+  business layer decides what it means. `OutOfStockException` stays a business rule.
+- **The total is stored.** It is what the courier has to collect, so it must not change when a price
+  changes later.
+- **The order number is separate from the id.** People say "order 1047" in a chat. The id is for the
+  program.
+- **Customers is told after the order is saved.** A customer is never flagged for a refusal that was
+  not recorded. The price is that if the call to Customers fails, the order is Refused but the flag
+  is missing. This is accepted, because both modules run in one application and use one database.
+
+## 5. Glossary
+
+| Term | Meaning |
+|:--|:--|
+| Volume | One book of a manga series. In the shop, one product. |
+| Cash on delivery | The customer pays the courier in cash when the parcel arrives. |
+| Refused | The customer did not take the parcel, so it goes back to the shop. |
+| Risky customer | A customer with a risk flag for a refused parcel. |
+| Oversell | Accepting orders for more copies than the shop has. |
