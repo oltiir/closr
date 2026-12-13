@@ -85,6 +85,70 @@ public class OrderServiceTests
         Assert.Equal("Naruto", found[0].Items[0].Series);
     }
 
+    [Fact]
+    public void CreateOrder_EnoughStock_ConfirmsAndLowersStock()
+    {
+        var naruto = AddProduct("Naruto", 1, stock: 4);
+        var bleach = AddProduct("Bleach", 2, stock: 1);
+
+        var order = _service.CreateOrder(
+            Arta, [new(naruto.Id, 2), new(bleach.Id, 1)], "Rr. Demo 1", "044 000 111", riskAcknowledged: false);
+
+        Assert.Equal(OrderStatus.Confirmed, order.Status);
+        Assert.Equal(Arta, order.CustomerId);
+        Assert.Equal(22.50m, order.Total);
+        Assert.Equal(["Naruto", "Bleach"], order.Items.Select(i => i.Series));
+        Assert.Equal(2, naruto.Stock);
+        Assert.Equal(0, bleach.Stock);
+        Assert.Single(_orders.Orders);
+    }
+
+    [Fact]
+    public void CreateOrder_NotEnoughStock_ThrowsAndChangesNothing()
+    {
+        var naruto = AddProduct("Naruto", 1, stock: 4);
+        var bleach = AddProduct("Bleach", 2, stock: 1);
+
+        var error = Assert.Throws<OutOfStockException>(() => _service.CreateOrder(
+            Arta, [new(naruto.Id, 1), new(bleach.Id, 2)], "Rr. Demo 1", "044 000 111", riskAcknowledged: false));
+
+        Assert.Equal("Bleach", error.Series);
+        Assert.Equal(2, error.Volume);
+        Assert.Equal(4, naruto.Stock);
+        Assert.Equal(1, bleach.Stock);
+        Assert.Empty(_orders.Orders);
+    }
+
+    [Fact]
+    public void CreateOrder_NoLines_ThrowsArgument()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            _service.CreateOrder(Arta, [], "Rr. Demo 1", "044 000 111", riskAcknowledged: false));
+    }
+
+    [Theory]
+    [InlineData(0, "Rr. Demo 1", "044 000 111")]
+    [InlineData(-1, "Rr. Demo 1", "044 000 111")]
+    [InlineData(1, " ", "044 000 111")]
+    [InlineData(1, "Rr. Demo 1", "")]
+    public void CreateOrder_BadInput_ThrowsArgumentAndChangesNothing(int quantity, string address, string phone)
+    {
+        var naruto = AddProduct("Naruto", 1, stock: 4);
+
+        Assert.Throws<ArgumentException>(() =>
+            _service.CreateOrder(Arta, [new(naruto.Id, quantity)], address, phone, riskAcknowledged: false));
+
+        Assert.Equal(4, naruto.Stock);
+        Assert.Empty(_orders.Orders);
+    }
+
+    [Fact]
+    public void CreateOrder_UnknownProduct_ThrowsKeyNotFound()
+    {
+        Assert.Throws<KeyNotFoundException>(() => _service.CreateOrder(
+            Arta, [new(Guid.NewGuid(), 1)], "Rr. Demo 1", "044 000 111", riskAcknowledged: false));
+    }
+
     private Product AddProduct(string series, int volume, int stock)
     {
         var product = new Product

@@ -18,10 +18,50 @@ public class OrderService(IProductRepository products, IOrderRepository orders) 
 
     public IReadOnlyList<ProductInfo> ListProducts() => products.List().Select(ToInfo).ToList();
 
-    // Needs ICustomerService.IsRisky from the Customers module.
     public OrderInfo CreateOrder(
-        Guid customerId, IReadOnlyList<OrderLine> lines, string address, string phone, bool riskAcknowledged) =>
-        throw new NotImplementedException();
+        Guid customerId, IReadOnlyList<OrderLine> lines, string address, string phone, bool riskAcknowledged)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        ArgumentException.ThrowIfNullOrWhiteSpace(address);
+        ArgumentException.ThrowIfNullOrWhiteSpace(phone);
+
+        if (lines.Count == 0)
+        {
+            throw new ArgumentException("An order needs at least one product.", nameof(lines));
+        }
+
+        if (lines.Any(line => line.Quantity <= 0))
+        {
+            throw new ArgumentException("Every quantity must be greater than 0.", nameof(lines));
+        }
+
+        var items = lines.Select(ToItem).ToList();
+
+        // TODO: the risk check goes here, before the stock changes. It needs ICustomerService.IsRisky
+        // from the Customers module. Until then riskAcknowledged has no effect.
+
+        var order = new Order
+        {
+            Id = Guid.NewGuid(),
+            CustomerId = customerId,
+            Address = address,
+            Phone = phone,
+            Status = OrderState.Confirmed,
+            Total = items.Sum(item => item.Quantity * item.UnitPrice),
+            CreatedAt = DateTime.UtcNow,
+            Items = items
+        };
+
+        if (!orders.TryCreate(order, out var missing))
+        {
+            throw missing is null
+                ? new KeyNotFoundException("A product in the order is no longer in the catalogue.")
+                : new OutOfStockException(missing.Series, missing.Volume);
+        }
+
+        // Read again, because the saved items do not carry their products.
+        return ToInfo(orders.Get(order.Id)!);
+    }
 
     public void HandToCourier(Guid orderId) => throw new NotImplementedException();
 
@@ -36,6 +76,21 @@ public class OrderService(IProductRepository products, IOrderRepository orders) 
 
     public IReadOnlyList<OrderInfo> FindOrdersByCustomer(Guid customerId) =>
         orders.ListByCustomer(customerId).Select(ToInfo).ToList();
+
+    // Keeps the price of this moment, so a later price change does not touch the order.
+    private OrderItem ToItem(OrderLine line)
+    {
+        var product = products.Get(line.ProductId)
+            ?? throw new KeyNotFoundException($"Product {line.ProductId} is not in the catalogue.");
+
+        return new OrderItem
+        {
+            Id = Guid.NewGuid(),
+            ProductId = product.Id,
+            Quantity = line.Quantity,
+            UnitPrice = product.Price
+        };
+    }
 
     private static ProductInfo ToInfo(Product product) =>
         new(product.Id, product.Series, product.Volume, product.Price, product.Stock,
