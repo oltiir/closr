@@ -1,0 +1,15 @@
+namespace Closr.Data.Orders;
+
+/// <summary>Reads the catalogue.</summary>
+public interface IProductRepository
+{
+    Product? Get(Guid id);
+
+    Product? Find(string series, int volume);
+
+    /// <summary>Returns every product, by series and then by volume.</summary>
+    IReadOnlyList<Product> List();
+
+    /// <summary>Returns each series name once, in alphabetical order.</summary>
+    IReadOnlyList<string> ListSeries();
+}
