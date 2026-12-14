@@ -1,3 +1,4 @@
+using Closr.Data.Inbox;
 using Closr.Data.Orders;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,8 @@ public static class DataServiceCollectionExtensions
         services.AddDbContext<ClosrDbContext>(options => options.UseNpgsql(connectionString));
         services.AddHealthChecks().AddDbContextCheck<ClosrDbContext>("database");
 
+        services.AddScoped<IConversationRepository, ConversationRepository>();
+        services.AddScoped<IAgentRepository, AgentRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
 
