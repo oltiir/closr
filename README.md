@@ -34,17 +34,16 @@ Closr connects the chat, the customer and the order.
 ```mermaid
 flowchart LR
   M([Message]) --> R{Hand-off<br/>rule fires?}
-  R -- no --> A[Assistant answers]
-  A --> C{Confident?}
-  C -- yes --> S([Answer sent])
-  C -- no --> W[Waiting for agent]
+  R -- no --> A{Can the assistant<br/>answer?}
+  A -- yes --> S([Answer sent])
+  A -- no --> W[Waiting for agent]
   R -- yes --> W
   W --> G[Agent replies and<br/>creates the order]
   G --> O([Delivered or refused])
 ```
 
 The assistant handles **price, stock and order status**. It hands off when the customer **asks for a
-person**, **complains**, or it has **already answered three times**.
+person**, **complains**, it has **already answered three times**, or it **can't answer**.
 
 ## Modules
 
@@ -59,25 +58,14 @@ flowchart LR
 
 | Module | What it does | Model classes |
 |:--|:--|:--|
-| **Inbox** | One inbox, the assistant, hand-off, agent replies | Agent · Conversation · Message · ReplySuggestion |
+| **Inbox** | One inbox, the assistant, hand-off, agent replies | Agent · Conversation · Message |
 | **Customers** | One profile across channels, merge suggestion, risk flag | Customer · ChannelIdentity · RiskFlag |
 | **Orders** | Products and stock, order in the chat, delivery status | Product · Order · OrderItem |
 
-## Compared with today's tools
-
-| | Auto-reply bot | Meta Business Suite | Closr |
-|:--|:-:|:-:|:-:|
-| Order in the chat, tied to stock | ❌ | ❌ | ✅ |
-| Risk flag for refused parcels | ❌ | ❌ | ✅ |
-| Price and stock in the answer | ❌ | ❌ | ✅ |
-| One customer across accounts | ❌ | ❌ | ✅ |
-| One inbox for three channels | ❌ | ✅ | ✅ |
-| Auto-reply to post comments | ✅ | ✅ | ❌ |
-
 ## Architecture
 
-**Strict layered.** A layer calls only the layer below it. The layers are separate .NET projects, so
-the compiler enforces the rule.
+**Strict layered.** A layer calls only the layer below it. The layers are separate .NET projects, and
+references go only downwards, so a lower layer can't call an upper one.
 
 ```mermaid
 flowchart TB
@@ -88,31 +76,32 @@ flowchart TB
 |:--|:--|
 | Façade | Each module's `I*Service` |
 | Adapter | Every channel behind `IChannel` |
-| Factory Method | Choosing the channel adapter |
-| Strategy | Reply generation and hand-off rules |
+| Factory | `ChannelFactory` chooses the channel adapter |
+| Strategy | How the assistant finds its reply, behind `IReplyStrategy` |
 
 ## Team
 
-Each member commits their own module from their own account and fills in their own row.
+Each member commits their own module from their own account.
 
 | Member | GitHub | Module | Packages / classes |
 |:--|:--|:--|:--|
-| Olti Ramadani | [@oltiir](https://github.com/oltiir) | Inbox | `Closr.Api/Controllers/Inbox`, `Closr.Business.Inbox` (with `.Assistant` and `.Channels`), `Closr.Data.Inbox`, `frontend/src/modules/inbox` · Agent, Conversation, Message, ReplySuggestion, `IInboxService`, `IReplyStrategy`, `IChannel` |
+| Olti Ramadani | [@oltiir](https://github.com/oltiir) | Inbox | `Closr.Api/Controllers/Inbox`, `Closr.Business.Inbox` (with `.Assistant` and `.Channels`), `Closr.Data.Inbox`, `frontend/src/modules/inbox` · Agent, Conversation, Message, `IInboxService`, `HandOffRules`, `IReplyStrategy`, `IChannel`, `ChannelFactory` |
 | Drilon Hysenaj | [@drilonhysenaj](https://github.com/drilonhysenaj) | Orders | `Closr.Api/Controllers/Orders`, `Closr.Business.Orders`, `Closr.Data.Orders`, `frontend/src/modules/orders` · Product, Order, OrderItem, `IOrderService` |
-| Edmond Mehmeti | [@edmondubt](https://github.com/edmondubt) | _TBD_ | _TBD_ |
+| Edmond Mehmeti | [@edmondubt](https://github.com/edmondubt) | Customers | `Closr.Api/Controllers/Customers`, `Closr.Business.Customers`, `Closr.Data.Customers`, `frontend/src/modules/customers` · Customer, ChannelIdentity, RiskFlag, MergeSuggestion, `ICustomerService`, `PhoneNumber` |
 
 Login, configuration, the channel simulator and the project skeleton are shared work.
 
 ## Progress
 
-Work follows the order the course requires.
+Work follows the order the course requires. The model, the SAD and the DDD are in one project document,
+handed in together with the link to this repository. [`docs/`](docs) holds the earlier drafts.
 
-| | Deliverable | Folder | Status |
+| | Deliverable | Where | Status |
 |:-:|:--|:--|:--|
-| 1 | Conceptual model | [`docs/01-conceptual-model`](docs/01-conceptual-model) | 🟡 draft, being trimmed to 10 classes |
-| 2 | Architecture document (SAD) | [`docs/02-sad`](docs/02-sad/SAD.md) | 🟡 shared sections drafted, module sections to do |
-| 3 | Detailed design document (DDD) | [`docs/03-ddd`](docs/03-ddd) | ⚪ not started |
-| 4 | Implementation | `backend/` · `frontend/` | ⚪ not started |
+| 1 | Conceptual model | Project document | 🟢 written |
+| 2 | Architecture document (SAD) | Project document | 🟡 shared part and Inbox written, Customers and Orders to do |
+| 3 | Detailed design document (DDD) | Project document | 🟡 Inbox written, Customers and Orders to do |
+| 4 | Implementation | `backend/` · `frontend/` | 🟡 Orders backend started, Inbox, Customers and the pages to do |
 
 ## Run it locally
 
@@ -144,6 +133,7 @@ reads them from `ConnectionStrings:Closr` in `backend/Closr.Api/appsettings.Deve
 |:--|:--|
 | Check the database is up | `docker compose ps` (status shows `healthy`) |
 | Check the API reaches it | open http://localhost:5024/health (shows `Healthy`) |
+| Run the tests | `dotnet test` in `backend/` |
 | Open a SQL prompt | `docker compose exec db psql -U closr -d closr` |
 | Stop it, keeping the data | `docker compose down` |
 | Wipe the data and start over | `docker compose down -v`, then `docker compose up -d` |
@@ -181,16 +171,12 @@ starts in development. If two people added a migration at the same time, the one
 <summary><b>The assistant</b></summary>
 <br>
 
-The assistant sits behind one interface, `IReplyStrategy`.
+The assistant sits behind one interface, `IReplyStrategy`. In this project it uses keyword rules, so it
+works offline and without an outside AI model.
 
-| Strategy | Role |
-|:--|:--|
-| Keyword rules | The default. Used by the tests, and the fallback |
-| OpenAI model | An extra for the showcase, added last |
-
-- The code looks up the price, stock or order status and passes it in. The model never guesses a price.
-- The hand-off rules and the confidence check are plain code and run with either strategy.
-- The API key is read from `OPENAI_API_KEY` or `dotnet user-secrets`. It is never committed.
+- It looks up the price, stock or order status in the Orders module. If it can't find the answer, it
+  hands the chat to an agent instead of guessing.
+- The hand-off rules are plain code in their own class, `HandOffRules`.
 
 </details>
 
@@ -222,7 +208,7 @@ A manga shop. A product is one volume, found by series name and volume number.
 
 ```
 closr/
-├── docs/                   01-conceptual-model · 02-sad · 03-ddd
+├── docs/                   Earlier drafts of the model, SAD and DDD · demo script
 ├── backend/
 │   ├── Closr.Api/          Controllers for Inbox, Customers, Orders
 │   ├── Closr.Business/     Inbox/ (with Assistant/ and Channels/) · Customers/ · Orders/
@@ -232,7 +218,7 @@ closr/
 └── docker-compose.yml      PostgreSQL for local development
 ```
 
-A module has the same folder name in every layer and in the docs.
+A module has the same folder name in every layer.
 
 </details>
 
