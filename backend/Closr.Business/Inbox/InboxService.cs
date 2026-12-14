@@ -47,6 +47,15 @@ public class InboxService(
         return ToDetail(conversation);
     }
 
+    public IReadOnlyList<ConversationSummary> ListConversations(ConversationStatus? status) =>
+        conversations.List(status?.ToString()).Select(ToSummary).ToList();
+
+    public ConversationDetail? GetConversation(Guid conversationId)
+    {
+        var conversation = conversations.Get(conversationId);
+        return conversation is null ? null : ToDetail(conversation);
+    }
+
     public ConversationDetail? FindConversation(Channel channel, string handle)
     {
         var conversation = conversations.FindByHandle(channel.ToString(), handle);
@@ -83,10 +92,14 @@ public class InboxService(
         });
 
     private static ConversationDetail ToDetail(Conversation c) =>
-        new(new ConversationSummary(
-                c.Id, Enum.Parse<Channel>(c.Channel), c.Handle, c.CustomerId, c.CustomerName, c.CustomerIsRisky,
-                Enum.Parse<ConversationStatus>(c.Status),
-                c.HandOffReason is null ? null : Enum.Parse<HandOffReason>(c.HandOffReason),
-                c.AssistantReplies),
-            c.Messages.Select(m => new MessageInfo(m.Id, Enum.Parse<Sender>(m.Sender), m.Text, m.SentAt)).ToList());
+        new(ToSummary(c), c.Messages.Select(ToInfo).ToList());
+
+    private static ConversationSummary ToSummary(Conversation c) =>
+        new(c.Id, Enum.Parse<Channel>(c.Channel), c.Handle, c.CustomerId, c.CustomerName, c.CustomerIsRisky,
+            Enum.Parse<ConversationStatus>(c.Status),
+            c.HandOffReason is null ? null : Enum.Parse<HandOffReason>(c.HandOffReason),
+            c.AssistantReplies, c.Messages[^1].Text, c.Messages[^1].SentAt);
+
+    private static MessageInfo ToInfo(Message m) =>
+        new(m.Id, Enum.Parse<Sender>(m.Sender), m.Text, m.SentAt);
 }

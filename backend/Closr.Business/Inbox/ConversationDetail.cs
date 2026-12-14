@@ -11,7 +11,9 @@ public record ConversationSummary(
     bool CustomerIsRisky,
     ConversationStatus Status,
     HandOffReason? HandOffReason,
-    int AssistantReplies);
+    int AssistantReplies,
+    string LastMessageText,
+    DateTime LastMessageAt);
 
 public record ConversationDetail(ConversationSummary Summary, IReadOnlyList<MessageInfo> Messages);
 
