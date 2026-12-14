@@ -1,0 +1,63 @@
+using Closr.Business.Inbox;
+using Closr.Business.Inbox.Assistant;
+using Closr.Business.Inbox.Channels;
+using Closr.Business.Orders;
+using Closr.Data.Inbox;
+using Closr.Tests.Fakes;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Closr.Tests.Inbox;
+
+public class InboxServiceTests
+{
+    private readonly InMemoryConversationRepository _conversations = new();
+    private readonly InboxService _service;
+
+    public InboxServiceTests()
+    {
+        var orders = new FakeOrderService();
+        orders.Products.Add(new ProductInfo(Guid.NewGuid(), "Naruto", 1, 7.50m, 4, null, null));
+
+        _service = new InboxService(
+            _conversations,
+            new KeywordReplyStrategy(orders),
+            new ChannelFactory(NullLogger<SimulatorChannel>.Instance));
+    }
+
+    [Fact]
+    public void ReceiveMessage_KnownPrice_Answers()
+    {
+        var chat = _service.ReceiveMessage(Channel.Instagram, "@test", "Sa kushton Naruto 1?");
+
+        Assert.Equal(ConversationStatus.WithAssistant, chat.Summary.Status);
+        Assert.Equal(1, chat.Summary.AssistantReplies);
+        Assert.Equal([Sender.Customer, Sender.Assistant], chat.Messages.Select(m => m.Sender));
+        Assert.Contains("7.50 €", chat.Messages[1].Text);
+    }
+
+    [Fact]
+    public void ReceiveMessage_UnknownQuestion_WaitsForAgent()
+    {
+        var chat = _service.ReceiveMessage(Channel.Instagram, "@test", "A arrin deri të shtunën?");
+
+        Assert.Equal(ConversationStatus.WaitingForAgent, chat.Summary.Status);
+        Assert.Equal(HandOffReason.CantAnswer, chat.Summary.HandOffReason);
+        Assert.Equal(Sender.Customer, Assert.Single(chat.Messages).Sender);
+    }
+
+    [Fact]
+    public void ReceiveMessage_WithAgent_AssistantStaysSilent()
+    {
+        _conversations.Add(new Conversation
+        {
+            Channel = nameof(Channel.Instagram),
+            Handle = "@test",
+            Status = nameof(ConversationStatus.WithAgent)
+        });
+
+        var chat = _service.ReceiveMessage(Channel.Instagram, "@test", "Sa kushton Naruto 1?");
+
+        Assert.Equal(ConversationStatus.WithAgent, chat.Summary.Status);
+        Assert.Equal(Sender.Customer, Assert.Single(chat.Messages).Sender);
+    }
+}

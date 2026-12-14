@@ -1,0 +1,92 @@
+using Closr.Business.Inbox.Assistant;
+using Closr.Business.Inbox.Channels;
+using Closr.Data.Inbox;
+
+namespace Closr.Business.Inbox;
+
+public class InboxService(
+    IConversationRepository conversations,
+    IReplyStrategy assistant,
+    ChannelFactory channels) : IInboxService
+{
+    // Ruan mesazhin, pastaj pergjigjet asistenti ose pritet agjenti
+    public ConversationDetail ReceiveMessage(Channel channel, string handle, string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(handle);
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+
+        var conversation = conversations.FindByHandle(channel.ToString(), handle);
+        if (conversation is null)
+        {
+            conversation = new Conversation
+            {
+                Id = Guid.NewGuid(),
+                Channel = channel.ToString(),
+                Handle = handle,
+                Status = nameof(ConversationStatus.WithAssistant)
+            };
+            conversations.Add(conversation);
+        }
+
+        // TODO: merr klientin nga moduli Customers
+
+        // Biseda e mbyllur hapet prape
+        if (conversation.Status == nameof(ConversationStatus.Resolved))
+        {
+            conversation.Status = nameof(ConversationStatus.WithAssistant);
+            conversation.HandOffReason = null;
+            conversation.AssistantReplies = 0;
+        }
+
+        AddMessage(conversation, Sender.Customer, text);
+        conversations.Save();
+
+        if (conversation.Status == nameof(ConversationStatus.WithAssistant))
+            AnswerOrHandOff(conversation, channel, text);
+
+        return ToDetail(conversation);
+    }
+
+    public ConversationDetail? FindConversation(Channel channel, string handle)
+    {
+        var conversation = conversations.FindByHandle(channel.ToString(), handle);
+        return conversation is null ? null : ToDetail(conversation);
+    }
+
+    private void AnswerOrHandOff(Conversation conversation, Channel channel, string text)
+    {
+        var reason = HandOffRules.Check(text, conversation.AssistantReplies);
+        var answer = reason is null ? assistant.Suggest(text, conversation.CustomerId).Text : null;
+
+        if (answer is null)
+        {
+            conversation.Status = nameof(ConversationStatus.WaitingForAgent);
+            conversation.HandOffReason = (reason ?? HandOffReason.CantAnswer).ToString();
+            conversations.Save();
+            return;
+        }
+
+        AddMessage(conversation, Sender.Assistant, answer);
+        conversation.AssistantReplies++;
+        conversations.Save();
+
+        channels.Create(channel).Send(conversation.Handle, answer);
+    }
+
+    private static void AddMessage(Conversation conversation, Sender sender, string text) =>
+        conversation.Messages.Add(new Message
+        {
+            Id = Guid.NewGuid(),
+            Sender = sender.ToString(),
+            Text = text,
+            SentAt = DateTime.UtcNow
+        });
+
+    private static ConversationDetail ToDetail(Conversation c) =>
+        new(new ConversationSummary(
+                c.Id, Enum.Parse<Channel>(c.Channel), c.Handle, c.CustomerId, c.CustomerName, c.CustomerIsRisky,
+                Enum.Parse<ConversationStatus>(c.Status),
+                c.HandOffReason is null ? null : Enum.Parse<HandOffReason>(c.HandOffReason),
+                c.AssistantReplies),
+            c.Messages.Select(m => new MessageInfo(m.Id, Enum.Parse<Sender>(m.Sender), m.Text, m.SentAt)).ToList());
+}
