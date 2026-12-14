@@ -62,6 +62,31 @@ public class InboxService(
         return conversation is null ? null : ToDetail(conversation);
     }
 
+    public ConversationDetail TakeConversation(Guid conversationId, Guid agentId)
+    {
+        var conversation = GetOrThrow(conversationId);
+        Take(conversation, agentId);
+        conversations.Save();
+
+        return ToDetail(conversation);
+    }
+
+    private Conversation GetOrThrow(Guid id) =>
+        conversations.Get(id) ?? throw new KeyNotFoundException($"Conversation {id} does not exist.");
+
+    // Nje bisede e merr vetem nje agjent
+    private static void Take(Conversation conversation, Guid agentId)
+    {
+        if (conversation.Status == nameof(ConversationStatus.Resolved))
+            throw new InvalidOperationException("This conversation is closed.");
+
+        if (conversation.AgentId is not null && conversation.AgentId != agentId)
+            throw new InvalidOperationException("Another agent has this conversation.");
+
+        conversation.Status = nameof(ConversationStatus.WithAgent);
+        conversation.AgentId = agentId;
+    }
+
     private void AnswerOrHandOff(Conversation conversation, Channel channel, string text)
     {
         var reason = HandOffRules.Check(text, conversation.AssistantReplies);
