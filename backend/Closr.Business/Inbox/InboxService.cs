@@ -71,6 +71,21 @@ public class InboxService(
         return ToDetail(conversation);
     }
 
+    // Nese biseda nuk eshte marre, e merr agjenti qe pergjigjet
+    public MessageInfo Reply(Guid conversationId, Guid agentId, string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+
+        var conversation = GetOrThrow(conversationId);
+        Take(conversation, agentId);
+        AddMessage(conversation, Sender.Agent, text);
+        conversations.Save();
+
+        channels.Create(Enum.Parse<Channel>(conversation.Channel)).Send(conversation.Handle, text);
+
+        return ToInfo(conversation.Messages[^1]);
+    }
+
     private Conversation GetOrThrow(Guid id) =>
         conversations.Get(id) ?? throw new KeyNotFoundException($"Conversation {id} does not exist.");
 
