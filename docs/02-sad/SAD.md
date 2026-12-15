@@ -400,7 +400,8 @@ flowchart LR
 | Performance | Answer time | _to be added_ | | |
 | Availability | Assistant fallback | _to be added_ | | |
 | Modifiability | New channel | _to be added_ | | |
-| Correctness | Stock and orders | _to be added_ | | |
+| Correctness | Stock and orders | Two agents create an order for the last bottle of a product at the same moment, in two chats. Exactly one order is created; the other agent gets "out of stock" within 1 s, and the stock never goes below 0. | (H, M) | Drilon |
+| Correctness | Refused parcels | The shop records a parcel as refused. In the same operation the stock of every item goes back up and the customer is flagged, so the next order for that customer shows the risk warning in 100% of cases. | (H, L) | Drilon |
 | Usability | Agent hand-off | _to be added_ | | |
 | Security | Agent login, API key | _to be added_ | | |
 
@@ -412,7 +413,18 @@ Ideas ready to be taken:
 ### 3.1 Scenario in detail
 
 One scenario is written out in full: initial state → activity → final state, with a measurable
-target. _To be chosen from the table above._
+target. The chosen scenario is **Correctness → Stock and orders** (Orders module).
+
+| Part | Description |
+|:--|:--|
+| Source | Two agents of the same shop, each in a different chat. |
+| Stimulus | Both press "Create order" for the same product at the same moment. |
+| Artifact | `IOrderService.CreateOrder` and the `Product` stock in the database. |
+| Environment | Normal operation, two agents logged in. |
+| Initial state | The product "Series A, 50 ml" has stock = 1. There are no open orders for it. |
+| Activity | Both requests reach `OrderService.CreateOrder`. Each checks the stock and reduces it inside one database transaction that locks the product row, so the second request waits for the first. |
+| Final state | One order is **Confirmed** and the stock is 0. The second request finds stock 0, creates no order and throws `OutOfStockException`; that agent sees "out of stock" and can offer another volume in the chat. |
+| Response measure | Over 100 test runs with two parallel requests: exactly one order each time, stock never below 0, and the second agent gets the answer within 1 s. |
 
 ## 4. Mapping between models
 
