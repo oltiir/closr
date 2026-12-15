@@ -338,6 +338,47 @@ answers. The agent's order page calls the other operations through `Controllers/
 always moves Confirmed → WithCourier → Delivered or Refused, so `HandToCourier` must come before
 `RecordDelivery`.
 
+#### 2.6.3 Order states
+
+Figure 2.6-2 shows the life of an order. Each transition is one operation of `IOrderService`.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Confirmed : CreateOrder [enough stock] / reduce stock
+  Confirmed --> WithCourier : HandToCourier
+  WithCourier --> Delivered : RecordDelivery(Delivered) / tell Customers
+  WithCourier --> Refused : RecordDelivery(Refused) / return stock, tell Customers
+  Delivered --> [*]
+  Refused --> [*]
+```
+_Figure 2.6-2 Order states_
+
+| State | Meaning |
+|:--|:--|
+| **Confirmed** | The agent created the order in the chat. The stock is already reserved. |
+| **WithCourier** | The shop gave the parcel to the courier. |
+| **Delivered** | The customer took the parcel and paid in cash. Final state. |
+| **Refused** | The customer did not take the parcel. The stock is back and the customer is flagged. Final state. |
+
+#### 2.6.4 Design rationale
+
+- **One façade, `IOrderService`.** Inbox, Customers and the controllers see only this interface,
+  never `Product` or `Order` directly. The classes inside the module can change without touching
+  the other modules (information hiding).
+- **Stock goes down when the order is created, not when it goes to the courier.** Two agents can
+  sell the last bottle in two chats at the same time. If the stock went down later, both orders
+  would be accepted and one could not be sent. Reducing it in `CreateOrder` makes the second order
+  fail with `OutOfStockException` while the customer is still in the chat.
+- **`OrderItem` keeps the price of the moment.** When the shop changes a price, old orders keep the
+  total the customer agreed to.
+- **The risk flag belongs to Customers.** Orders asks `IsRisky` and reports each result with
+  `RecordOrderOutcome`; it does not keep its own copy. The dependency goes one way only, Orders →
+  Customers, so there is no cycle between the modules.
+- **A risky customer is a warning, not a block.** Some refusals have a good reason, so the agent
+  decides. `riskAcknowledged` makes the agent confirm that the warning was seen.
+- **No online payment states.** Every order is cash on delivery (section 1.5), so the life of an
+  order ends at the door: Delivered or Refused.
+
 ## 3. Quality attributes and utility tree
 
 The utility tree goes from the root, **Utility**, to the quality attributes and then to concrete
