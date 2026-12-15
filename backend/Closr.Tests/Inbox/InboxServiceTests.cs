@@ -88,4 +88,24 @@ public class InboxServiceTests
         Assert.Equal([Sender.Customer, Sender.Agent], chat.Messages.Select(m => m.Sender));
         Assert.Equal(Era, _conversations.Get(id)!.AgentId);
     }
+
+    [Fact]
+    public void Resolve_ThenNewMessage_ReopensTheSameChat()
+    {
+        _service.ReceiveMessage(Channel.Instagram, "@test", "Sa kushton Naruto 1?");
+        var id = _service.ReceiveMessage(Channel.Instagram, "@test", "Dua të flas me një njeri").Summary.Id;
+        _service.TakeConversation(id, Era);
+
+        _service.Resolve(id);
+
+        Assert.Equal(ConversationStatus.Resolved, _service.GetConversation(id)!.Summary.Status);
+        Assert.Null(_conversations.Get(id)!.AgentId);
+
+        var chat = _service.ReceiveMessage(Channel.Instagram, "@test", "Sa kushton Naruto 1?");
+
+        Assert.Equal(id, chat.Summary.Id);
+        Assert.Equal(ConversationStatus.WithAssistant, chat.Summary.Status);
+        Assert.Null(chat.Summary.HandOffReason);
+        Assert.Equal(1, chat.Summary.AssistantReplies);
+    }
 }

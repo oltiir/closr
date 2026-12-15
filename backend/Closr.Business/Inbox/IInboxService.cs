@@ -15,4 +15,6 @@ public interface IInboxService
     ConversationDetail TakeConversation(Guid conversationId, Guid agentId);
 
     MessageInfo Reply(Guid conversationId, Guid agentId, string text);
+
+    void Resolve(Guid conversationId);
 }
