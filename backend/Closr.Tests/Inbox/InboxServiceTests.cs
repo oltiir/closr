@@ -4,6 +4,7 @@ using Closr.Business.Inbox.Channels;
 using Closr.Business.Orders;
 using Closr.Data.Inbox;
 using Closr.Tests.Fakes;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Closr.Tests.Inbox;
@@ -14,6 +15,7 @@ public class InboxServiceTests
     private static readonly Guid Drita = Guid.NewGuid();
 
     private readonly InMemoryConversationRepository _conversations = new();
+    private readonly InMemoryAgentRepository _agents = new();
     private readonly InboxService _service;
 
     public InboxServiceTests()
@@ -23,6 +25,7 @@ public class InboxServiceTests
 
         _service = new InboxService(
             _conversations,
+            _agents,
             new KeywordReplyStrategy(orders),
             new ChannelFactory(NullLogger<SimulatorChannel>.Instance));
     }
@@ -107,5 +110,16 @@ public class InboxServiceTests
         Assert.Equal(ConversationStatus.WithAssistant, chat.Summary.Status);
         Assert.Null(chat.Summary.HandOffReason);
         Assert.Equal(1, chat.Summary.AssistantReplies);
+    }
+
+    [Fact]
+    public void AuthenticateAgent_WrongPassword_ReturnsNull()
+    {
+        var hash = new PasswordHasher<Agent>().HashPassword(null!, "closr-demo");
+        _agents.Agents.Add(new Agent { Id = Era, Name = "Era", Email = "era@kapitulli.test", PasswordHash = hash });
+
+        Assert.Equal(Era, _service.AuthenticateAgent("era@kapitulli.test", "closr-demo")?.Id);
+        Assert.Null(_service.AuthenticateAgent("era@kapitulli.test", "wrong"));
+        Assert.Null(_service.AuthenticateAgent("nobody@kapitulli.test", "closr-demo"));
     }
 }
