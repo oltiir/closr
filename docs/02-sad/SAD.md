@@ -16,9 +16,9 @@ scenario, so this document has both.
    - 2.1 Architectural style
    - 2.2 Static model
    - 2.3 Dynamic model
-   - 2.4 Module Inbox **(module owner)**
-   - 2.5 Module Customers **(module owner)**
-   - 2.6 Module Orders **(module owner)**
+   - 2.4 Module Inbox **(module owner: Olti Ramadani)**
+   - 2.5 Module Customers **(module owner: Edmond Mehmeti)**
+   - 2.6 Module Orders **(module owner: Drilon Hysenaj)**
 3. [Quality attributes and utility tree](#3-quality-attributes-and-utility-tree)
 4. [Mapping between models](#4-mapping-between-models)
 5. [Architectural design rationale](#5-architectural-design-rationale)
@@ -257,15 +257,15 @@ The operation names are provisional. Each module owner fixes them in the module'
 
 ### 2.4 Module Inbox
 
-_Module owner: DeSCRIPTR and interface._
+_Module owner: Olti Ramadani. The owner writes the DeSCRIPTR description and the interface._
 
 ### 2.5 Module Customers
 
-_Module owner: DeSCRIPTR and interface._
+_Module owner: Edmond Mehmeti. The owner writes the DeSCRIPTR description and the interface._
 
 ### 2.6 Module Orders
 
-_Module owner: DeSCRIPTR and interface._
+_Module owner: Drilon Hysenaj. The owner writes the DeSCRIPTR description and the interface._
 
 ## 3. Quality attributes and utility tree
 
