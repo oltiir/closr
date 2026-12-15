@@ -110,7 +110,7 @@ Work follows the order the course requires.
 | | Deliverable | Folder | Status |
 |:-:|:--|:--|:--|
 | 1 | Conceptual model | [`docs/01-conceptual-model`](docs/01-conceptual-model) | 🟡 draft, being trimmed to 10 classes |
-| 2 | Architecture document (SAD) | [`docs/02-sad`](docs/02-sad) | ⚪ not started |
+| 2 | Architecture document (SAD) | [`docs/02-sad`](docs/02-sad/SAD.md) | 🟡 shared sections drafted, module sections to do |
 | 3 | Detailed design document (DDD) | [`docs/03-ddd`](docs/03-ddd) | ⚪ not started |
 | 4 | Implementation | `backend/` · `frontend/` | ⚪ not started |
 
