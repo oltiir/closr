@@ -143,6 +143,7 @@ reads them from `ConnectionStrings:Closr` in `backend/Closr.Api/appsettings.Deve
 | To… | Run |
 |:--|:--|
 | Check the database is up | `docker compose ps` (status shows `healthy`) |
+| Check the API reaches it | open http://localhost:5024/health (shows `Healthy`) |
 | Open a SQL prompt | `docker compose exec db psql -U closr -d closr` |
 | Stop it, keeping the data | `docker compose down` |
 | Wipe the data and start over | `docker compose down -v`, then `docker compose up -d` |
@@ -157,6 +158,23 @@ dotnet user-secrets set "ConnectionStrings:Closr" "Host=localhost;Port=5433;Data
 ```
 
 User secrets are stored outside the repo, so this stays on your machine.
+
+**Changing the database.** All three modules share one database class, `ClosrDbContext` in
+`Closr.Data`. A module adds its tables with one `DbSet` line there and keeps the table setup in its
+own folder (`Closr.Data/Inbox`, `/Customers`, `/Orders`). Changes reach the database as migrations,
+which go in `Closr.Data/Migrations`. Run these from `backend/`:
+
+```bash
+dotnet tool restore     # once: installs the dotnet-ef version this repo uses
+
+git pull                # always pull first: all modules share one migration history
+dotnet ef migrations add AddConversations --project Closr.Data --startup-project Closr.Api
+dotnet ef database update --project Closr.Data --startup-project Closr.Api
+```
+
+After pulling someone else's migration, run only the `database update` line. If two people added a
+migration at the same time, the one who pushes second runs
+`dotnet ef migrations remove --project Closr.Data --startup-project Closr.Api`, pulls, and adds theirs again.
 
 ## More detail
 
