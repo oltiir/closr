@@ -68,6 +68,17 @@ public class InboxServiceTests
     }
 
     [Fact]
+    public void ReceiveMessage_EachChatHasItsOwnCustomer()
+    {
+        var first = _service.ReceiveMessage(Channel.Instagram, "@first", "Sa kushton Naruto 1?").Summary.CustomerId;
+        var second = _service.ReceiveMessage(Channel.Instagram, "@second", "Sa kushton Naruto 1?").Summary.CustomerId;
+        var again = _service.ReceiveMessage(Channel.Instagram, "@first", "Sa kushton Naruto 1?").Summary.CustomerId;
+
+        Assert.NotEqual(first, second);
+        Assert.Equal(first, again);
+    }
+
+    [Fact]
     public void TakeConversation_AnotherAgentHasIt_Throws()
     {
         var chat = _service.ReceiveMessage(Channel.Instagram, "@test", "Dua të flas me një njeri");
