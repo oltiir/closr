@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Closr.Api/Closr.Api.csproj" />
+  <Project Path="Closr.Business/Closr.Business.csproj" />
+  <Project Path="Closr.Data/Closr.Data.csproj" />
+  <Project Path="Closr.Tests/Closr.Tests.csproj" />
+</Solution>
