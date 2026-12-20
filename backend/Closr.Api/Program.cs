@@ -18,6 +18,9 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    // Applies the teammates' new migrations to the local database, so nobody runs them by hand.
+    app.Services.UpdateClosrDatabase();
 }
 
 app.UseHttpsRedirection();
