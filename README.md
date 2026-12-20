@@ -169,11 +169,10 @@ dotnet tool restore     # once: installs the dotnet-ef version this repo uses
 
 git pull                # always pull first: all modules share one migration history
 dotnet ef migrations add AddConversations --project Closr.Data --startup-project Closr.Api
-dotnet ef database update --project Closr.Data --startup-project Closr.Api
 ```
 
-After pulling someone else's migration, run only the `database update` line. If two people added a
-migration at the same time, the one who pushes second runs
+You don't apply migrations by hand: the API applies any new ones (yours or a teammate's) when it
+starts in development. If two people added a migration at the same time, the one who pushes second runs
 `dotnet ef migrations remove --project Closr.Data --startup-project Closr.Api`, pulls, and adds theirs again.
 
 ## More detail
