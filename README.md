@@ -75,8 +75,7 @@ flowchart TB
 | Pattern | Where |
 |:--|:--|
 | Façade | Each module's `I*Service` |
-| Adapter | Every channel behind `IChannel` |
-| Factory | `ChannelFactory` chooses the channel adapter |
+| Factory | `ChannelFactory` creates the channel, always behind `IChannel` |
 | Strategy | How the assistant finds its reply, behind `IReplyStrategy` |
 
 ## Team
@@ -172,7 +171,7 @@ works offline and without an outside AI model.
 <summary><b>Channels</b></summary>
 <br>
 
-Every channel is an adapter behind `IChannel`. Adding one means adding one class.
+Every channel sits behind `IChannel`. Adding one means adding one class.
 
 | Channel | Status |
 |:--|:--|
