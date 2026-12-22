@@ -276,11 +276,14 @@ classDiagram
   class IOrderService {
     <<interface>>
     +GetProductInfo(series : string, volume : int) ProductInfo
-    +CreateOrder(customerId : Guid, lines : OrderLine[*], address : string, phone : string, riskAcknowledged : bool) Order
+    +CreateOrder(customerId : Guid, lines : OrderLine[*], address : string, phone : string, riskAcknowledged : bool) OrderInfo
     +HandToCourier(orderId : Guid)
     +RecordDelivery(orderId : Guid, outcome : DeliveryOutcome)
     +GetOrderStatus(orderId : Guid) OrderStatus
-    +ListOrders(status : OrderStatus[0..1]) Order[*]
+    +ListOrders(status : OrderStatus[0..1]) OrderInfo[*]
+    +FindOrdersByCustomer(customerId : Guid) OrderInfo[*]
+    +ListSeries() string[*]
+    +ListProducts() ProductInfo[*]
   }
   class OrderService
   class Product
@@ -302,41 +305,60 @@ _Figure 2.6-1 Orders module structure_
 | `Product` | Hold one catalogue item: series, volume, price, stock, photo and post link. |
 | `Order` | Hold one cash-on-delivery order: customer, address, phone, status, total. |
 | `OrderItem` | Hold one line of an order: product, quantity and the price at the time of the order. |
+| `ProductInfo`, `OrderInfo` | Carry a copy of a product's or an order's data out of the module. They have no behaviour. `OrderInfo` includes the order number and the order's lines. |
 
 #### 2.6.2 Interface specification
 
-**Services provided.** Every operation whose precondition is violated throws an `ArgumentException`.
+**Services provided.** A violated precondition always throws an exception and changes nothing:
+
+| Problem | Exception |
+|:--|:--|
+| Bad input, for example an empty address or a quantity of 0 | `ArgumentException` |
+| The order or product id does not exist | `KeyNotFoundException` |
+| The order is in the wrong state for the operation | `InvalidOperationException` |
 
 | Service | | |
 |:--|:--|:--|
 | Get product information | Syntax | `GetProductInfo(series : string, volume : int) : ProductInfo` |
 | | Pre | `series` is not empty and `volume > 0`. |
 | | Post | Returns the price, stock, photo and post link of the volume, or `null` if the shop does not sell it. |
-| Create an order | Syntax | `CreateOrder(customerId : Guid, lines : OrderLine[*], address : string, phone : string, riskAcknowledged : bool) : Order` |
-| | Pre | `lines` is not empty, every quantity is > 0, `address` and `phone` are not empty. |
+| Create an order | Syntax | `CreateOrder(customerId : Guid, lines : OrderLine[*], address : string, phone : string, riskAcknowledged : bool) : OrderInfo` |
+| | Pre | `lines` is not empty, every product exists, every quantity is > 0, `address` and `phone` are not empty. |
 | | Post | If every product has enough stock, the order is created in state **Confirmed**, the stock of each product goes down by its quantity and the total is computed. If any product lacks stock, no order is created, no stock changes, and `OutOfStockException` is thrown. If the customer is risky and `riskAcknowledged` is false, no order is created and `RiskNotAcknowledgedException` is thrown. |
 | Hand an order to the courier | Syntax | `HandToCourier(orderId : Guid)` |
 | | Pre | The order exists and is **Confirmed**. |
-| | Post | The order is **WithCourier**. Otherwise `InvalidOperationException` is thrown. |
+| | Post | The order is **WithCourier**. |
 | Record the delivery result | Syntax | `RecordDelivery(orderId : Guid, outcome : DeliveryOutcome)` |
 | | Pre | The order exists and is **WithCourier**. |
-| | Post | The order is **Delivered** or **Refused**. On **Refused** the stock is returned. In both cases the result is sent to the Customers module. |
+| | Post | The order is **Delivered** or **Refused**. On **Refused** the stock is returned. In both cases the result is sent to the Customers module with the order number. |
 | Get an order's status | Syntax | `GetOrderStatus(orderId : Guid) : OrderStatus` |
 | | Pre | None. |
 | | Post | Returns the current status, or `null` if the order does not exist. |
-| List orders | Syntax | `ListOrders(status : OrderStatus[0..1]) : Order[*]` |
+| List orders | Syntax | `ListOrders(status : OrderStatus[0..1]) : OrderInfo[*]` |
 | | Pre | None. |
 | | Post | Returns the orders in that status, newest first, or every order if no status is given. |
+| Find a customer's orders | Syntax | `FindOrdersByCustomer(customerId : Guid) : OrderInfo[*]` |
+| | Pre | None. |
+| | Post | Returns the customer's orders, newest first. The list is empty if the customer has no orders. |
+| List the series | Syntax | `ListSeries() : string[*]` |
+| | Pre | None. |
+| | Post | Returns the name of every series in the catalogue, once each, in alphabetical order. |
+| List the products | Syntax | `ListProducts() : ProductInfo[*]` |
+| | Pre | None. |
+| | Post | Returns every volume in the catalogue with its price and stock, by series and then by volume. Volumes with stock 0 are included. |
 
 **Services required.**
 - `ICustomerService.IsRisky(customerId) : bool`: is this customer flagged for refused parcels?
-- `ICustomerService.RecordOrderOutcome(customerId, outcome)`: store a delivered or refused result, which raises the risk flag on a refusal.
+- `ICustomerService.RecordOrderOutcome(customerId, orderNumber, outcome)`: store a delivered or refused result, which raises the risk flag on a refusal. The order number lets the flag say which order was refused.
+- `DeliveryOutcome` (Delivered or Refused), the type of `outcome`. It is defined in the Customers module.
 - `Closr.Data.Orders` repositories for products and orders.
 
-**Usage guide.** Inbox calls only `GetProductInfo` and `GetOrderStatus`, for the assistant's
-answers. The agent's order page calls the other operations through `Controllers/Orders`. An order
-always moves Confirmed → WithCourier → Delivered or Refused, so `HandToCourier` must come before
-`RecordDelivery`.
+**Usage guide.** Inbox calls only the lookups, for the assistant's answers: `ListSeries` to find
+which series a message is about, then `GetProductInfo` for its price and stock. For "where is my
+order?" it calls `FindOrdersByCustomer`, and the first order in the list is the latest one.
+`GetOrderStatus` is for a caller that already has the order's id. The agent's pages call the other
+operations through `Controllers/Orders`. An order always moves Confirmed → WithCourier → Delivered
+or Refused, so `HandToCourier` must come before `RecordDelivery`.
 
 #### 2.6.3 Order states
 
@@ -365,6 +387,12 @@ _Figure 2.6-2 Order states_
 - **One façade, `IOrderService`.** Inbox and the controllers see only this interface,
   never `Product` or `Order` directly. The classes inside the module can change without touching
   the other modules (information hiding).
+- **The operations return `ProductInfo` and `OrderInfo`, not `Product` and `Order`.** The stored
+  classes belong to the data layer, and in a strict layered style the API may not see them. A copy
+  also means that a caller cannot change the stock or a status without going through `IOrderService`.
+- **The catalogue is read-only.** The demo catalogue is loaded with the database, and the stock page
+  only shows it. Stock changes only through orders, so one rule protects it. Adding and editing
+  volumes can come later as new operations.
 - **Stock goes down when the order is created, not when it goes to the courier.** Two agents can
   sell the last copy of a volume in two chats at the same time. If the stock went down later, both orders
   would be accepted and one could not be sent. Reducing it in `CreateOrder` makes the second order
@@ -383,8 +411,11 @@ _Figure 2.6-2 Order states_
 
 | Caller | Calls | When |
 |:--|:--|:--|
-| Inbox | `IOrderService.GetProductInfo`, `GetOrderStatus` | The customer asks about a price, stock or an order. |
-| `Controllers/Orders` | `CreateOrder`, `HandToCourier`, `RecordDelivery`, `ListOrders` | The agent creates an order or works on the orders page. |
+| Inbox | `IOrderService.ListSeries`, `GetProductInfo` | The customer asks about a price or stock. |
+| Inbox | `IOrderService.FindOrdersByCustomer`, `GetOrderStatus` | The customer asks about an order. |
+| `Controllers/Orders` | `ListProducts`, `CreateOrder` | The agent opens the stock page or creates an order in the chat. |
+| `Controllers/Orders` | `ListOrders`, `HandToCourier`, `RecordDelivery` | The agent works on the orders page. |
+| `Controllers/Orders` | `FindOrdersByCustomer` | The agent looks at a customer's earlier orders. |
 | Orders | `ICustomerService.IsRisky` | Before an order is created. |
 | Orders | `ICustomerService.RecordOrderOutcome` | A parcel is delivered or refused. |
 
