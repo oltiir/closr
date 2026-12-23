@@ -22,6 +22,13 @@ public class OrdersController(IOrderService orders) : ControllerBase
             .ToList();
     }
 
+    [HttpGet("{id:guid}")]
+    public ActionResult<OrderInfo> Get(Guid id)
+    {
+        var order = orders.ListOrders(null).FirstOrDefault(o => o.Id == id);
+        return order is null ? NotFound() : order;
+    }
+
     [HttpPost]
     [ProducesResponseType<OrderInfo>(StatusCodes.Status201Created)]
     public IActionResult Create(CreateOrderRequest request)
@@ -37,6 +44,14 @@ public class OrdersController(IOrderService orders) : ControllerBase
     public IActionResult HandToCourier(Guid id)
     {
         orders.HandToCourier(id);
+        return NoContent();
+    }
+
+    [HttpPost("{id:guid}/delivery")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public IActionResult RecordDelivery(Guid id, RecordDeliveryRequest request)
+    {
+        orders.RecordDelivery(id, request.Outcome);
         return NoContent();
     }
 }

@@ -1,3 +1,5 @@
+using Closr.Business.Customers;
+using Closr.Business.Inbox.Channels;
 using Closr.Business.Orders;
 using Closr.Data.Orders;
 using Closr.Tests.Fakes;
@@ -207,6 +209,60 @@ public class OrderServiceTests
     public void HandToCourier_UnknownOrder_ThrowsKeyNotFound()
     {
         Assert.Throws<KeyNotFoundException>(() => _service.HandToCourier(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public void RecordDelivery_Refused_ReturnsStockAndTellsCustomers()
+    {
+        var customer = _customers.ResolveCustomer(Channel.Instagram, "@arta.reads");
+        var order = AddOrder(customer.Id, OrderState.WithCourier, day: 1);
+
+        _service.RecordDelivery(order.Id, DeliveryOutcome.Refused);
+
+        Assert.Equal(OrderStatus.Refused, _service.GetOrderStatus(order.Id));
+        Assert.Equal(5, _products.Products[0].Stock);
+        Assert.Equal((customer.Id, order.Number, DeliveryOutcome.Refused), Assert.Single(_customers.RecordedOutcomes));
+    }
+
+    [Fact]
+    public void RecordDelivery_Delivered_TellsCustomersAndKeepsStock()
+    {
+        var customer = _customers.ResolveCustomer(Channel.Instagram, "@arta.reads");
+        var order = AddOrder(customer.Id, OrderState.WithCourier, day: 1);
+
+        _service.RecordDelivery(order.Id, DeliveryOutcome.Delivered);
+
+        Assert.Equal(OrderStatus.Delivered, _service.GetOrderStatus(order.Id));
+        Assert.Equal(4, _products.Products[0].Stock);
+        Assert.Equal((customer.Id, order.Number, DeliveryOutcome.Delivered), Assert.Single(_customers.RecordedOutcomes));
+    }
+
+    [Theory]
+    [InlineData(OrderState.Confirmed)]
+    [InlineData(OrderState.Delivered)]
+    [InlineData(OrderState.Refused)]
+    public void RecordDelivery_NotWithCourier_ThrowsAndChangesNothing(OrderState state)
+    {
+        var customer = _customers.ResolveCustomer(Channel.Instagram, "@arta.reads");
+        var order = AddOrder(customer.Id, state, day: 1);
+
+        Assert.Throws<InvalidOperationException>(() => _service.RecordDelivery(order.Id, DeliveryOutcome.Refused));
+
+        Assert.Equal(state, order.Status);
+        Assert.Equal(4, _products.Products[0].Stock);
+        Assert.Empty(_customers.RecordedOutcomes);
+    }
+
+    [Fact]
+    public void RecordDelivery_UnknownOrderOrCustomer_ThrowsAndChangesNothing()
+    {
+        var order = AddOrder(Guid.NewGuid(), OrderState.WithCourier, day: 1);
+
+        Assert.Throws<KeyNotFoundException>(() => _service.RecordDelivery(Guid.NewGuid(), DeliveryOutcome.Delivered));
+        Assert.Throws<KeyNotFoundException>(() => _service.RecordDelivery(order.Id, DeliveryOutcome.Refused));
+
+        Assert.Equal(OrderState.WithCourier, order.Status);
+        Assert.Equal(4, _products.Products[0].Stock);
     }
 
     private Product AddProduct(string series, int volume, int stock)

@@ -81,6 +81,35 @@ public class OrderService(IProductRepository products, IOrderRepository orders, 
         }
     }
 
+    public void RecordDelivery(Guid orderId, DeliveryOutcome outcome)
+    {
+        if (!Enum.IsDefined(outcome))
+        {
+            throw new ArgumentOutOfRangeException(nameof(outcome), outcome, "The outcome is Delivered or Refused.");
+        }
+
+        var order = orders.Get(orderId)
+            ?? throw new KeyNotFoundException($"Order {orderId} does not exist.");
+
+        // Checked first, so an order never closes without its result reaching Customers.
+        if (customers.GetCustomer(order.CustomerId) is null)
+        {
+            throw new KeyNotFoundException($"The customer of order {order.Number} does not exist.");
+        }
+
+        var recorded = outcome == DeliveryOutcome.Refused
+            ? orders.MarkRefusedAndReturnStock(orderId)
+            : orders.MarkDelivered(orderId);
+
+        if (!recorded)
+        {
+            throw new InvalidOperationException(
+                $"The delivery of order {order.Number} cannot be recorded, because it is not with the courier.");
+        }
+
+        customers.RecordOrderOutcome(order.CustomerId, order.Number, outcome);
+    }
+
     public OrderStatus? GetOrderStatus(Guid orderId)
     {
         var order = orders.Get(orderId);
