@@ -1,9 +1,11 @@
+using Closr.Business.Customers;
 using Closr.Data.Orders;
 
 namespace Closr.Business.Orders;
 
 /// <summary>The rules of the Orders module, behind <see cref="IOrderService"/>.</summary>
-public class OrderService(IProductRepository products, IOrderRepository orders) : IOrderService
+public class OrderService(IProductRepository products, IOrderRepository orders, ICustomerService customers)
+    : IOrderService
 {
     public ProductInfo? GetProductInfo(string series, int volume)
     {
@@ -37,8 +39,11 @@ public class OrderService(IProductRepository products, IOrderRepository orders) 
 
         var items = lines.Select(ToItem).ToList();
 
-        // TODO: the risk check goes here, before the stock changes. It needs ICustomerService.IsRisky
-        // from the Customers module. Until then riskAcknowledged has no effect.
+        // A risky customer is a warning, not a block: the agent confirms it and the order goes on.
+        if (!riskAcknowledged && customers.IsRisky(customerId))
+        {
+            throw new RiskNotAcknowledgedException(customerId);
+        }
 
         var order = new Order
         {

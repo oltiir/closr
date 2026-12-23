@@ -1,5 +1,6 @@
 using Closr.Business.Orders;
 using Closr.Data.Orders;
+using Closr.Tests.Fakes;
 
 namespace Closr.Tests.Orders;
 
@@ -10,12 +11,13 @@ public class OrderServiceTests
 
     private readonly InMemoryProductRepository _products = new();
     private readonly InMemoryOrderRepository _orders;
+    private readonly FakeCustomerService _customers = new();
     private readonly OrderService _service;
 
     public OrderServiceTests()
     {
         _orders = new InMemoryOrderRepository(_products);
-        _service = new OrderService(_products, _orders);
+        _service = new OrderService(_products, _orders, _customers);
     }
 
     [Fact]
@@ -147,6 +149,34 @@ public class OrderServiceTests
     {
         Assert.Throws<KeyNotFoundException>(() => _service.CreateOrder(
             Arta, [new(Guid.NewGuid(), 1)], "Rr. Demo 1", "044 000 111", riskAcknowledged: false));
+    }
+
+    [Fact]
+    public void CreateOrder_RiskyNotAcknowledged_ThrowsAndChangesNothing()
+    {
+        var naruto = AddProduct("Naruto", 1, stock: 4);
+        _customers.RiskyIds.Add(Arta);
+
+        var error = Assert.Throws<RiskNotAcknowledgedException>(() => _service.CreateOrder(
+            Arta, [new(naruto.Id, 1)], "Rr. Demo 1", "044 000 111", riskAcknowledged: false));
+
+        Assert.Equal(Arta, error.CustomerId);
+        Assert.Equal(4, naruto.Stock);
+        Assert.Empty(_orders.Orders);
+    }
+
+    [Fact]
+    public void CreateOrder_RiskyAcknowledged_Creates()
+    {
+        var naruto = AddProduct("Naruto", 1, stock: 4);
+        _customers.RiskyIds.Add(Arta);
+
+        var order = _service.CreateOrder(
+            Arta, [new(naruto.Id, 1)], "Rr. Demo 1", "044 000 111", riskAcknowledged: true);
+
+        Assert.Equal(OrderStatus.Confirmed, order.Status);
+        Assert.Equal(3, naruto.Stock);
+        Assert.Single(_orders.Orders);
     }
 
     [Fact]
