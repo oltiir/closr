@@ -26,7 +26,6 @@ public static class DataServiceCollectionExtensions
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IMergeSuggestionRepository, MergeSuggestionRepository>();
-        services.AddScoped<IMergeSuggestionRepository, MergeSuggestionRepository>();
         return services;
     }
 
