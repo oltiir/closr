@@ -22,6 +22,202 @@ namespace Closr.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Closr.Data.Customers.ChannelIdentity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("channel");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("Handle")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("handle");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("Channel", "Handle")
+                        .IsUnique();
+
+                    b.ToTable("channel_identities", "customers");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("1a000000-0000-0000-0000-000000000001"),
+                            Channel = "Instagram",
+                            CustomerId = new Guid("0a000000-0000-0000-0000-000000000001"),
+                            Handle = "@arta.reads"
+                        },
+                        new
+                        {
+                            Id = new Guid("1a000000-0000-0000-0000-000000000002"),
+                            Channel = "Facebook",
+                            CustomerId = new Guid("0a000000-0000-0000-0000-000000000002"),
+                            Handle = "Liridona Berisha"
+                        },
+                        new
+                        {
+                            Id = new Guid("1a000000-0000-0000-0000-000000000003"),
+                            Channel = "WhatsApp",
+                            CustomerId = new Guid("0a000000-0000-0000-0000-000000000003"),
+                            Handle = "+383 49 000 222"
+                        },
+                        new
+                        {
+                            Id = new Guid("1a000000-0000-0000-0000-000000000004"),
+                            Channel = "Instagram",
+                            CustomerId = new Guid("0a000000-0000-0000-0000-000000000004"),
+                            Handle = "@blerim_g"
+                        });
+                });
+
+            modelBuilder.Entity("Closr.Data.Customers.Customer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("email");
+
+                    b.Property<Guid?>("MergedIntoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("merged_into_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("phone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MergedIntoId");
+
+                    b.ToTable("customers", "customers");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0a000000-0000-0000-0000-000000000001"),
+                            Name = "Arta Krasniqi",
+                            Phone = "044000111"
+                        },
+                        new
+                        {
+                            Id = new Guid("0a000000-0000-0000-0000-000000000002"),
+                            Name = "Liridona Berisha",
+                            Phone = "045000333"
+                        },
+                        new
+                        {
+                            Id = new Guid("0a000000-0000-0000-0000-000000000003"),
+                            Name = "Blerim Gashi",
+                            Phone = "049000222"
+                        },
+                        new
+                        {
+                            Id = new Guid("0a000000-0000-0000-0000-000000000004"),
+                            Name = "blerim_g"
+                        });
+                });
+
+            modelBuilder.Entity("Closr.Data.Customers.MergeSuggestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<Guid>("DuplicateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("duplicate_id");
+
+                    b.Property<string>("MatchedOn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("matched_on");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("DuplicateId");
+
+                    b.ToTable("merge_suggestions", "customers");
+                });
+
+            modelBuilder.Entity("Closr.Data.Customers.RiskFlag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<int?>("OrderNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_number");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.ToTable("risk_flags", "customers");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0f000000-0000-0000-0000-000000000001"),
+                            CreatedAt = new DateTime(2026, 12, 10, 10, 0, 0, 0, DateTimeKind.Utc),
+                            CustomerId = new Guid("0a000000-0000-0000-0000-000000000001"),
+                            OrderNumber = 1038,
+                            Reason = "Refused order #1038"
+                        });
+                });
+
             modelBuilder.Entity("Closr.Data.Inbox.Agent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -490,6 +686,47 @@ namespace Closr.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Closr.Data.Customers.ChannelIdentity", b =>
+                {
+                    b.HasOne("Closr.Data.Customers.Customer", null)
+                        .WithMany("Identities")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Closr.Data.Customers.Customer", b =>
+                {
+                    b.HasOne("Closr.Data.Customers.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("MergedIntoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Closr.Data.Customers.MergeSuggestion", b =>
+                {
+                    b.HasOne("Closr.Data.Customers.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Closr.Data.Customers.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("DuplicateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Closr.Data.Customers.RiskFlag", b =>
+                {
+                    b.HasOne("Closr.Data.Customers.Customer", null)
+                        .WithMany("RiskFlags")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Closr.Data.Inbox.Conversation", b =>
                 {
                     b.HasOne("Closr.Data.Inbox.Agent", null)
@@ -521,6 +758,13 @@ namespace Closr.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Closr.Data.Customers.Customer", b =>
+                {
+                    b.Navigation("Identities");
+
+                    b.Navigation("RiskFlags");
                 });
 
             modelBuilder.Entity("Closr.Data.Inbox.Conversation", b =>
