@@ -1,3 +1,4 @@
+using Closr.Data.Orders;
 using Microsoft.EntityFrameworkCore;
 
 namespace Closr.Data;
@@ -10,6 +11,12 @@ namespace Closr.Data;
 /// </summary>
 public class ClosrDbContext(DbContextOptions<ClosrDbContext> options) : DbContext(options)
 {
+    public DbSet<Product> Products => Set<Product>();
+
+    public DbSet<Order> Orders => Set<Order>();
+
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Finds every IEntityTypeConfiguration in Closr.Data, so the modules never edit this method.
