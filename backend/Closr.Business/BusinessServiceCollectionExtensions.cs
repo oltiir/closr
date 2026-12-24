@@ -1,3 +1,4 @@
+using Closr.Business.Orders;
 using Closr.Data;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,6 +13,8 @@ public static class BusinessServiceCollectionExtensions
     public static IServiceCollection AddClosrBusiness(this IServiceCollection services, string connectionString)
     {
         services.AddClosrData(connectionString);
+
+        services.AddScoped<IOrderService, OrderService>();
 
         return services;
     }
