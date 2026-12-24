@@ -4,6 +4,7 @@ import { setAgentId } from './agent.js'
 import { api } from './api.js'
 import Layout from './Layout.jsx'
 import LoginPage from './LoginPage.jsx'
+import CustomersPage from './modules/customers/CustomersPage.jsx'
 import InboxPage from './modules/inbox/InboxPage.jsx'
 import OrdersPage from './modules/orders/OrdersPage.jsx'
 import StockPage from './modules/orders/StockPage.jsx'
@@ -49,6 +50,7 @@ function App() {
           <Route element={<RequireAgent agent={agent} />}>
             <Route path="/inbox" element={<InboxPage />} />
             <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/customers" element={<CustomersPage />} />
             <Route path="/stock" element={<StockPage />} />
             <Route path="*" element={<Navigate to="/inbox" replace />} />
           </Route>
