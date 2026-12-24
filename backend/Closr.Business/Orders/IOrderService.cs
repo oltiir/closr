@@ -1,0 +1,41 @@
+namespace Closr.Business.Orders;
+
+/// <summary>
+/// The only way into the Orders module, for the API and for the Inbox module.
+/// The full specification is in SAD section 2.6.2.
+/// </summary>
+public interface IOrderService
+{
+    /// <summary>Returns the volume with its price and stock, or null if the shop does not sell it.</summary>
+    ProductInfo? GetProductInfo(string series, int volume);
+
+    /// <summary>Returns every series name in the catalogue once, in alphabetical order.</summary>
+    IReadOnlyList<string> ListSeries();
+
+    /// <summary>Returns the whole catalogue, including the volumes that are sold out.</summary>
+    IReadOnlyList<ProductInfo> ListProducts();
+
+    /// <summary>Creates a confirmed order and takes its products out of the stock.</summary>
+    /// <exception cref="OutOfStockException">A product does not have enough stock.</exception>
+    /// <exception cref="RiskNotAcknowledgedException">
+    /// The customer is risky and <paramref name="riskAcknowledged"/> is false.
+    /// </exception>
+    OrderInfo CreateOrder(
+        Guid customerId,
+        IReadOnlyList<OrderLine> lines,
+        string address,
+        string phone,
+        bool riskAcknowledged);
+
+    /// <summary>Moves a confirmed order to WithCourier.</summary>
+    void HandToCourier(Guid orderId);
+
+    /// <summary>Returns the order's status, or null if the order does not exist.</summary>
+    OrderStatus? GetOrderStatus(Guid orderId);
+
+    /// <summary>Returns the orders in one status, or all of them, newest first.</summary>
+    IReadOnlyList<OrderInfo> ListOrders(OrderStatus? status);
+
+    /// <summary>Returns one customer's orders, newest first.</summary>
+    IReadOnlyList<OrderInfo> FindOrdersByCustomer(Guid customerId);
+}
