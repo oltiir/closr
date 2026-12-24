@@ -1,3 +1,5 @@
+using Closr.Business.Customers;
+
 namespace Closr.Business.Orders;
 
 /// <summary>
@@ -29,6 +31,11 @@ public interface IOrderService
 
     /// <summary>Moves a confirmed order to WithCourier.</summary>
     void HandToCourier(Guid orderId);
+
+    /// <summary>
+    /// Closes an order that is with the courier. A refused parcel goes back to the stock. Customers is told the result.
+    /// </summary>
+    void RecordDelivery(Guid orderId, DeliveryOutcome outcome);
 
     /// <summary>Returns the order's status, or null if the order does not exist.</summary>
     OrderStatus? GetOrderStatus(Guid orderId);

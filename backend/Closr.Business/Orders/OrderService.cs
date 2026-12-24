@@ -1,9 +1,11 @@
+using Closr.Business.Customers;
 using Closr.Data.Orders;
 
 namespace Closr.Business.Orders;
 
 /// <summary>The rules of the Orders module, behind <see cref="IOrderService"/>.</summary>
-public class OrderService(IProductRepository products, IOrderRepository orders) : IOrderService
+public class OrderService(IProductRepository products, IOrderRepository orders, ICustomerService customers)
+    : IOrderService
 {
     public ProductInfo? GetProductInfo(string series, int volume)
     {
@@ -37,8 +39,11 @@ public class OrderService(IProductRepository products, IOrderRepository orders) 
 
         var items = lines.Select(ToItem).ToList();
 
-        // TODO: the risk check goes here, before the stock changes. It needs ICustomerService.IsRisky
-        // from the Customers module. Until then riskAcknowledged has no effect.
+        // A risky customer is a warning, not a block: the agent confirms it and the order goes on.
+        if (!riskAcknowledged && customers.IsRisky(customerId))
+        {
+            throw new RiskNotAcknowledgedException(customerId);
+        }
 
         var order = new Order
         {
@@ -74,6 +79,35 @@ public class OrderService(IProductRepository products, IOrderRepository orders) 
             throw new InvalidOperationException(
                 $"Order {order.Number} cannot go to the courier, because it is not Confirmed.");
         }
+    }
+
+    public void RecordDelivery(Guid orderId, DeliveryOutcome outcome)
+    {
+        if (!Enum.IsDefined(outcome))
+        {
+            throw new ArgumentOutOfRangeException(nameof(outcome), outcome, "The outcome is Delivered or Refused.");
+        }
+
+        var order = orders.Get(orderId)
+            ?? throw new KeyNotFoundException($"Order {orderId} does not exist.");
+
+        // Checked first, so an order never closes without its result reaching Customers.
+        if (customers.GetCustomer(order.CustomerId) is null)
+        {
+            throw new KeyNotFoundException($"The customer of order {order.Number} does not exist.");
+        }
+
+        var recorded = outcome == DeliveryOutcome.Refused
+            ? orders.MarkRefusedAndReturnStock(orderId)
+            : orders.MarkDelivered(orderId);
+
+        if (!recorded)
+        {
+            throw new InvalidOperationException(
+                $"The delivery of order {order.Number} cannot be recorded, because it is not with the courier.");
+        }
+
+        customers.RecordOrderOutcome(order.CustomerId, order.Number, outcome);
     }
 
     public OrderStatus? GetOrderStatus(Guid orderId)
