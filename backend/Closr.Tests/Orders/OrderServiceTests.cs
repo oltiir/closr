@@ -149,6 +149,36 @@ public class OrderServiceTests
             Arta, [new(Guid.NewGuid(), 1)], "Rr. Demo 1", "044 000 111", riskAcknowledged: false));
     }
 
+    [Fact]
+    public void HandToCourier_Confirmed_MovesToWithCourier()
+    {
+        var order = AddOrder(Arta, OrderState.Confirmed, day: 1);
+
+        _service.HandToCourier(order.Id);
+
+        Assert.Equal(OrderStatus.WithCourier, _service.GetOrderStatus(order.Id));
+        Assert.Equal(4, _products.Products[0].Stock);
+    }
+
+    [Theory]
+    [InlineData(OrderState.WithCourier)]
+    [InlineData(OrderState.Delivered)]
+    [InlineData(OrderState.Refused)]
+    public void HandToCourier_NotConfirmed_Throws(OrderState state)
+    {
+        var order = AddOrder(Arta, state, day: 1);
+
+        Assert.Throws<InvalidOperationException>(() => _service.HandToCourier(order.Id));
+
+        Assert.Equal(state, order.Status);
+    }
+
+    [Fact]
+    public void HandToCourier_UnknownOrder_ThrowsKeyNotFound()
+    {
+        Assert.Throws<KeyNotFoundException>(() => _service.HandToCourier(Guid.NewGuid()));
+    }
+
     private Product AddProduct(string series, int volume, int stock)
     {
         var product = new Product

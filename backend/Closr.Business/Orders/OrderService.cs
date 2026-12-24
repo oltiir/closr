@@ -63,7 +63,18 @@ public class OrderService(IProductRepository products, IOrderRepository orders) 
         return ToInfo(orders.Get(order.Id)!);
     }
 
-    public void HandToCourier(Guid orderId) => throw new NotImplementedException();
+    public void HandToCourier(Guid orderId)
+    {
+        var order = orders.Get(orderId)
+            ?? throw new KeyNotFoundException($"Order {orderId} does not exist.");
+
+        // The repository checks the state again while it saves, so two agents cannot both do this.
+        if (!orders.HandToCourier(orderId))
+        {
+            throw new InvalidOperationException(
+                $"Order {order.Number} cannot go to the courier, because it is not Confirmed.");
+        }
+    }
 
     public OrderStatus? GetOrderStatus(Guid orderId)
     {
