@@ -4,7 +4,7 @@ namespace Closr.Business.Orders;
 
 /// <summary>
 /// The only way into the Orders module, for the API and for the Inbox module.
-/// The full specification is in SAD section 2.6.2.
+/// The full specification is in SAD section 5.4.2.
 /// </summary>
 public interface IOrderService
 {
