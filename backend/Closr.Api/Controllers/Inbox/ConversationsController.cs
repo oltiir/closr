@@ -29,7 +29,7 @@ public class ConversationsController(IInboxService inbox) : ControllerBase
     [HttpPost("{id:guid}/resolve")]
     public IActionResult Resolve(Guid id)
     {
-        inbox.Resolve(id);
+        inbox.Resolve(id, AgentId);
         return NoContent();
     }
 

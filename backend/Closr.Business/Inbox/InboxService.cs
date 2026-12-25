@@ -94,9 +94,11 @@ public class InboxService(
         return ToInfo(conversation.Messages[^1]);
     }
 
-    public void Resolve(Guid conversationId)
+    public void Resolve(Guid conversationId, Guid agentId)
     {
         var conversation = GetOrThrow(conversationId);
+        CheckAgent(conversation, agentId);
+
         conversation.Status = nameof(ConversationStatus.Resolved);
         conversation.AgentId = null;
         conversations.Save();
@@ -116,14 +118,19 @@ public class InboxService(
     private Conversation GetOrThrow(Guid id) =>
         conversations.Get(id) ?? throw new KeyNotFoundException($"Conversation {id} does not exist.");
 
-    // Nje bisede e merr vetem nje agjent
+    // Nje bisede e ka vetem nje agjent
+    private static void CheckAgent(Conversation conversation, Guid agentId)
+    {
+        if (conversation.AgentId is not null && conversation.AgentId != agentId)
+            throw new InvalidOperationException("Another agent has this conversation.");
+    }
+
     private static void Take(Conversation conversation, Guid agentId)
     {
         if (conversation.Status == nameof(ConversationStatus.Resolved))
             throw new InvalidOperationException("This conversation is closed.");
 
-        if (conversation.AgentId is not null && conversation.AgentId != agentId)
-            throw new InvalidOperationException("Another agent has this conversation.");
+        CheckAgent(conversation, agentId);
 
         conversation.Status = nameof(ConversationStatus.WithAgent);
         conversation.AgentId = agentId;
