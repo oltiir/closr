@@ -22,6 +22,138 @@ namespace Closr.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Closr.Data.Inbox.Agent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("password_hash");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("agents", "inbox");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("e0000000-0000-0000-0000-000000000001"),
+                            Email = "era@kapitulli.test",
+                            Name = "Era Hoxha",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGwIo8tBSXmHWQHI4OXdkHTEHuAIx2a4tpMxa9kvLdQbvxIj5MAjQdJPvn8iEPQfAg=="
+                        },
+                        new
+                        {
+                            Id = new Guid("e0000000-0000-0000-0000-000000000002"),
+                            Email = "drita@kapitulli.test",
+                            Name = "Drita Morina",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMxqM/ZjcS/NSQdF9KDhv9d5TqzWxQ8vmgQCQO8WoiVeBmQG9p4eJZVonimpKMUw8g=="
+                        });
+                });
+
+            modelBuilder.Entity("Closr.Data.Inbox.Conversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AgentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agent_id");
+
+                    b.Property<int>("AssistantReplies")
+                        .HasColumnType("integer")
+                        .HasColumnName("assistant_replies");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("channel");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<bool>("CustomerIsRisky")
+                        .HasColumnType("boolean")
+                        .HasColumnName("customer_is_risky");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("customer_name");
+
+                    b.Property<string>("HandOffReason")
+                        .HasColumnType("text")
+                        .HasColumnName("hand_off_reason");
+
+                    b.Property<string>("Handle")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("handle");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgentId");
+
+                    b.HasIndex("Channel", "Handle")
+                        .IsUnique();
+
+                    b.ToTable("conversations", "inbox");
+                });
+
+            modelBuilder.Entity("Closr.Data.Inbox.Message", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<string>("Sender")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("sender");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.ToTable("messages", "inbox");
+                });
+
             modelBuilder.Entity("Closr.Data.Orders.Order", b =>
                 {
                     b.Property<Guid>("Id")
@@ -358,6 +490,22 @@ namespace Closr.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Closr.Data.Inbox.Conversation", b =>
+                {
+                    b.HasOne("Closr.Data.Inbox.Agent", null)
+                        .WithMany()
+                        .HasForeignKey("AgentId");
+                });
+
+            modelBuilder.Entity("Closr.Data.Inbox.Message", b =>
+                {
+                    b.HasOne("Closr.Data.Inbox.Conversation", null)
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Closr.Data.Orders.OrderItem", b =>
                 {
                     b.HasOne("Closr.Data.Orders.Order", null)
@@ -373,6 +521,11 @@ namespace Closr.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Closr.Data.Inbox.Conversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("Closr.Data.Orders.Order", b =>

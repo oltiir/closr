@@ -1,3 +1,4 @@
+using Closr.Data.Inbox;
 using Closr.Data.Orders;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,12 @@ namespace Closr.Data;
 /// </summary>
 public class ClosrDbContext(DbContextOptions<ClosrDbContext> options) : DbContext(options)
 {
+    public DbSet<Agent> Agents => Set<Agent>();
+
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+
+    public DbSet<Message> Messages => Set<Message>();
+
     public DbSet<Product> Products => Set<Product>();
 
     public DbSet<Order> Orders => Set<Order>();
