@@ -24,6 +24,12 @@ function CustomerPanel({ chat }) {
           <Avatar name={nameOf(chat)} />
           <h3>{nameOf(chat)}</h3>
         </div>
+        {chat.customerIsRisky && (
+          <div className="banner banner-red">
+            <strong>Refused a parcel before.</strong> A warning, not a block. Check the address and phone
+            before you send.
+          </div>
+        )}
         <dl>
           <dt>Channel</dt>
           <dd>{chat.channel}</dd>
