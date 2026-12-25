@@ -17,4 +17,6 @@ public interface IInboxService
     MessageInfo Reply(Guid conversationId, Guid agentId, string text);
 
     void Resolve(Guid conversationId);
+
+    AgentInfo? AuthenticateAgent(string email, string password);
 }

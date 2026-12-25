@@ -1,11 +1,13 @@
 using Closr.Business.Inbox.Assistant;
 using Closr.Business.Inbox.Channels;
 using Closr.Data.Inbox;
+using Microsoft.AspNetCore.Identity;
 
 namespace Closr.Business.Inbox;
 
 public class InboxService(
     IConversationRepository conversations,
+    IAgentRepository agents,
     IReplyStrategy assistant,
     ChannelFactory channels) : IInboxService
 {
@@ -92,6 +94,17 @@ public class InboxService(
         conversation.Status = nameof(ConversationStatus.Resolved);
         conversation.AgentId = null;
         conversations.Save();
+    }
+
+    public AgentInfo? AuthenticateAgent(string email, string password)
+    {
+        var agent = agents.FindByEmail(email);
+        if (agent is null) return null;
+
+        var result = new PasswordHasher<Agent>().VerifyHashedPassword(agent, agent.PasswordHash, password);
+        if (result == PasswordVerificationResult.Failed) return null;
+
+        return new AgentInfo(agent.Id, agent.Name, agent.Email);
     }
 
     private Conversation GetOrThrow(Guid id) =>
