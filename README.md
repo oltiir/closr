@@ -112,6 +112,9 @@ npm install
 npm run dev
 ```
 
+Log in with `era@kapitulli.test` or `drita@kapitulli.test`, password `closr-demo`. To write as a
+customer, open http://localhost:5173/simulator.
+
 The database is PostgreSQL 18 on `localhost:5432`, with database, user and password all `closr`.
 These are local-only settings: the port is open to your own machine, not the network. The API
 reads them from `ConnectionStrings:Closr` in `backend/Closr.Api/appsettings.Development.json`.
@@ -195,7 +198,7 @@ A manga shop. A product is one volume, found by series name and volume number.
 
 ```
 closr/
-├── docs/                   Earlier drafts of the model, SAD and DDD · demo script
+├── docs/                   Conceptual model · shared data access · demo script
 ├── backend/
 │   ├── Closr.Api/          Controllers for Inbox, Customers, Orders
 │   ├── Closr.Business/     Inbox/ (with Assistant/ and Channels/) · Customers/ · Orders/
