@@ -1,4 +1,5 @@
 import { usePolling } from '../../usePolling.js'
+import NewOrderForm from '../orders/NewOrderForm.jsx'
 import Avatar from './Avatar.jsx'
 import { nameOf } from './labels.js'
 
@@ -14,7 +15,7 @@ function euro(amount) {
 }
 
 function CustomerPanel({ chat }) {
-  const { data: orders, error } = usePolling(`/orders?customerId=${chat.customerId}`)
+  const { data: orders, error, reload } = usePolling(`/orders?customerId=${chat.customerId}`)
 
   return (
     <aside className="customer">
@@ -33,8 +34,7 @@ function CustomerPanel({ chat }) {
         </dl>
       </section>
 
-      {/* TODO: ketu vjen forma e Drilonit
-          <NewOrderForm customerId={chat.customerId} onCreated={reload} /> */}
+      <NewOrderForm customerId={chat.customerId} isRisky={chat.customerIsRisky} onCreated={reload} />
 
       {error && <p className="error">{error.message}</p>}
       {orders?.length === 0 && <p className="muted no-orders">No orders yet.</p>}
