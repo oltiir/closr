@@ -25,12 +25,12 @@ public class InboxService(
                 Id = Guid.NewGuid(),
                 Channel = channel.ToString(),
                 Handle = handle,
+                // TODO: merr klientin nga moduli Customers
+                CustomerId = Guid.NewGuid(),
                 Status = nameof(ConversationStatus.WithAssistant)
             };
             conversations.Add(conversation);
         }
-
-        // TODO: merr klientin nga moduli Customers
 
         // Biseda e mbyllur hapet prape
         if (conversation.Status == nameof(ConversationStatus.Resolved))
