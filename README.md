@@ -75,8 +75,7 @@ flowchart TB
 | Pattern | Where |
 |:--|:--|
 | Façade | Each module's `I*Service` |
-| Adapter | Every channel behind `IChannel` |
-| Factory | `ChannelFactory` chooses the channel adapter |
+| Factory | `ChannelFactory` creates the channel, always behind `IChannel` |
 | Strategy | How the assistant finds its reply, behind `IReplyStrategy` |
 
 ## Team
@@ -90,18 +89,6 @@ Each member commits their own module from their own account.
 | Edmond Mehmeti | [@edmondubt](https://github.com/edmondubt) | Customers | `Closr.Api/Controllers/Customers`, `Closr.Business.Customers`, `Closr.Data.Customers`, `frontend/src/modules/customers` · Customer, ChannelIdentity, RiskFlag, MergeSuggestion, `ICustomerService`, `PhoneNumber` |
 
 Login, configuration, the channel simulator and the project skeleton are shared work.
-
-## Progress
-
-Work follows the order the course requires. The model, the SAD and the DDD are in one project document,
-handed in together with the link to this repository. [`docs/`](docs) holds the earlier drafts.
-
-| | Deliverable | Where | Status |
-|:-:|:--|:--|:--|
-| 1 | Conceptual model | Project document | 🟢 written |
-| 2 | Architecture document (SAD) | Project document | 🟡 shared part and Inbox written, Customers and Orders to do |
-| 3 | Detailed design document (DDD) | Project document | 🟡 Inbox written, Customers and Orders to do |
-| 4 | Implementation | `backend/` · `frontend/` | 🟡 Orders backend started, Inbox, Customers and the pages to do |
 
 ## Run it locally
 
@@ -184,7 +171,7 @@ works offline and without an outside AI model.
 <summary><b>Channels</b></summary>
 <br>
 
-Every channel is an adapter behind `IChannel`. Adding one means adding one class.
+Every channel sits behind `IChannel`. Adding one means adding one class.
 
 | Channel | Status |
 |:--|:--|
