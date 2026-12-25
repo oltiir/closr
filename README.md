@@ -91,18 +91,6 @@ Each member commits their own module from their own account.
 
 Login, configuration, the channel simulator and the project skeleton are shared work.
 
-## Progress
-
-Work follows the order the course requires. The model, the SAD and the DDD are in one project document,
-handed in together with the link to this repository. [`docs/`](docs) holds the earlier drafts.
-
-| | Deliverable | Where | Status |
-|:-:|:--|:--|:--|
-| 1 | Conceptual model | Project document | 🟢 written |
-| 2 | Architecture document (SAD) | Project document | 🟡 shared part and Inbox written, Customers and Orders to do |
-| 3 | Detailed design document (DDD) | Project document | 🟡 Inbox written, Customers and Orders to do |
-| 4 | Implementation | `backend/` · `frontend/` | 🟡 Orders backend started, Inbox, Customers and the pages to do |
-
 ## Run it locally
 
 Each member runs their own copy, with their own database in Docker.
