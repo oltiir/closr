@@ -75,4 +75,17 @@ public class InboxServiceTests
         Assert.Throws<InvalidOperationException>(() => _service.TakeConversation(chat.Summary.Id, Drita));
         Assert.Equal(Era, _conversations.Get(chat.Summary.Id)!.AgentId);
     }
+
+    [Fact]
+    public void Reply_WaitingChat_TakesIt()
+    {
+        var id = _service.ReceiveMessage(Channel.Instagram, "@test", "Dua të flas me një njeri").Summary.Id;
+
+        _service.Reply(id, Era, "Përshëndetje, si mund t'ju ndihmoj?");
+
+        var chat = _service.GetConversation(id)!;
+        Assert.Equal(ConversationStatus.WithAgent, chat.Summary.Status);
+        Assert.Equal([Sender.Customer, Sender.Agent], chat.Messages.Select(m => m.Sender));
+        Assert.Equal(Era, _conversations.Get(id)!.AgentId);
+    }
 }
