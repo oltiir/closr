@@ -4,13 +4,18 @@ using Closr.Business.Inbox.Channels;
 using Closr.Business.Orders;
 using Closr.Data.Inbox;
 using Closr.Tests.Fakes;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Closr.Tests.Inbox;
 
 public class InboxServiceTests
 {
+    private static readonly Guid Era = Guid.NewGuid();
+    private static readonly Guid Drita = Guid.NewGuid();
+
     private readonly InMemoryConversationRepository _conversations = new();
+    private readonly InMemoryAgentRepository _agents = new();
     private readonly InboxService _service;
 
     public InboxServiceTests()
@@ -20,6 +25,7 @@ public class InboxServiceTests
 
         _service = new InboxService(
             _conversations,
+            _agents,
             new KeywordReplyStrategy(orders),
             new ChannelFactory(NullLogger<SimulatorChannel>.Instance));
     }
@@ -59,5 +65,61 @@ public class InboxServiceTests
 
         Assert.Equal(ConversationStatus.WithAgent, chat.Summary.Status);
         Assert.Equal(Sender.Customer, Assert.Single(chat.Messages).Sender);
+    }
+
+    [Fact]
+    public void TakeConversation_AnotherAgentHasIt_Throws()
+    {
+        var chat = _service.ReceiveMessage(Channel.Instagram, "@test", "Dua të flas me një njeri");
+
+        var taken = _service.TakeConversation(chat.Summary.Id, Era);
+
+        Assert.Equal(ConversationStatus.WithAgent, taken.Summary.Status);
+        Assert.Throws<InvalidOperationException>(() => _service.TakeConversation(chat.Summary.Id, Drita));
+        Assert.Equal(Era, _conversations.Get(chat.Summary.Id)!.AgentId);
+    }
+
+    [Fact]
+    public void Reply_WaitingChat_TakesIt()
+    {
+        var id = _service.ReceiveMessage(Channel.Instagram, "@test", "Dua të flas me një njeri").Summary.Id;
+
+        _service.Reply(id, Era, "Përshëndetje, si mund t'ju ndihmoj?");
+
+        var chat = _service.GetConversation(id)!;
+        Assert.Equal(ConversationStatus.WithAgent, chat.Summary.Status);
+        Assert.Equal([Sender.Customer, Sender.Agent], chat.Messages.Select(m => m.Sender));
+        Assert.Equal(Era, _conversations.Get(id)!.AgentId);
+    }
+
+    [Fact]
+    public void Resolve_ThenNewMessage_ReopensTheSameChat()
+    {
+        _service.ReceiveMessage(Channel.Instagram, "@test", "Sa kushton Naruto 1?");
+        var id = _service.ReceiveMessage(Channel.Instagram, "@test", "Dua të flas me një njeri").Summary.Id;
+        _service.TakeConversation(id, Era);
+
+        _service.Resolve(id);
+
+        Assert.Equal(ConversationStatus.Resolved, _service.GetConversation(id)!.Summary.Status);
+        Assert.Null(_conversations.Get(id)!.AgentId);
+
+        var chat = _service.ReceiveMessage(Channel.Instagram, "@test", "Sa kushton Naruto 1?");
+
+        Assert.Equal(id, chat.Summary.Id);
+        Assert.Equal(ConversationStatus.WithAssistant, chat.Summary.Status);
+        Assert.Null(chat.Summary.HandOffReason);
+        Assert.Equal(1, chat.Summary.AssistantReplies);
+    }
+
+    [Fact]
+    public void AuthenticateAgent_WrongPassword_ReturnsNull()
+    {
+        var hash = new PasswordHasher<Agent>().HashPassword(null!, "closr-demo");
+        _agents.Agents.Add(new Agent { Id = Era, Name = "Era", Email = "era@kapitulli.test", PasswordHash = hash });
+
+        Assert.Equal(Era, _service.AuthenticateAgent("era@kapitulli.test", "closr-demo")?.Id);
+        Assert.Null(_service.AuthenticateAgent("era@kapitulli.test", "wrong"));
+        Assert.Null(_service.AuthenticateAgent("nobody@kapitulli.test", "closr-demo"));
     }
 }

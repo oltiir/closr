@@ -1,11 +1,13 @@
 using Closr.Business.Inbox.Assistant;
 using Closr.Business.Inbox.Channels;
 using Closr.Data.Inbox;
+using Microsoft.AspNetCore.Identity;
 
 namespace Closr.Business.Inbox;
 
 public class InboxService(
     IConversationRepository conversations,
+    IAgentRepository agents,
     IReplyStrategy assistant,
     ChannelFactory channels) : IInboxService
 {
@@ -47,10 +49,78 @@ public class InboxService(
         return ToDetail(conversation);
     }
 
+    public IReadOnlyList<ConversationSummary> ListConversations(ConversationStatus? status) =>
+        conversations.List(status?.ToString()).Select(ToSummary).ToList();
+
+    public ConversationDetail? GetConversation(Guid conversationId)
+    {
+        var conversation = conversations.Get(conversationId);
+        return conversation is null ? null : ToDetail(conversation);
+    }
+
     public ConversationDetail? FindConversation(Channel channel, string handle)
     {
         var conversation = conversations.FindByHandle(channel.ToString(), handle);
         return conversation is null ? null : ToDetail(conversation);
+    }
+
+    public ConversationDetail TakeConversation(Guid conversationId, Guid agentId)
+    {
+        var conversation = GetOrThrow(conversationId);
+        Take(conversation, agentId);
+        conversations.Save();
+
+        return ToDetail(conversation);
+    }
+
+    // Nese biseda nuk eshte marre, e merr agjenti qe pergjigjet
+    public MessageInfo Reply(Guid conversationId, Guid agentId, string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+
+        var conversation = GetOrThrow(conversationId);
+        Take(conversation, agentId);
+        AddMessage(conversation, Sender.Agent, text);
+        conversations.Save();
+
+        channels.Create(Enum.Parse<Channel>(conversation.Channel)).Send(conversation.Handle, text);
+
+        return ToInfo(conversation.Messages[^1]);
+    }
+
+    public void Resolve(Guid conversationId)
+    {
+        var conversation = GetOrThrow(conversationId);
+        conversation.Status = nameof(ConversationStatus.Resolved);
+        conversation.AgentId = null;
+        conversations.Save();
+    }
+
+    public AgentInfo? AuthenticateAgent(string email, string password)
+    {
+        var agent = agents.FindByEmail(email);
+        if (agent is null) return null;
+
+        var result = new PasswordHasher<Agent>().VerifyHashedPassword(agent, agent.PasswordHash, password);
+        if (result == PasswordVerificationResult.Failed) return null;
+
+        return new AgentInfo(agent.Id, agent.Name, agent.Email);
+    }
+
+    private Conversation GetOrThrow(Guid id) =>
+        conversations.Get(id) ?? throw new KeyNotFoundException($"Conversation {id} does not exist.");
+
+    // Nje bisede e merr vetem nje agjent
+    private static void Take(Conversation conversation, Guid agentId)
+    {
+        if (conversation.Status == nameof(ConversationStatus.Resolved))
+            throw new InvalidOperationException("This conversation is closed.");
+
+        if (conversation.AgentId is not null && conversation.AgentId != agentId)
+            throw new InvalidOperationException("Another agent has this conversation.");
+
+        conversation.Status = nameof(ConversationStatus.WithAgent);
+        conversation.AgentId = agentId;
     }
 
     private void AnswerOrHandOff(Conversation conversation, Channel channel, string text)
@@ -83,10 +153,14 @@ public class InboxService(
         });
 
     private static ConversationDetail ToDetail(Conversation c) =>
-        new(new ConversationSummary(
-                c.Id, Enum.Parse<Channel>(c.Channel), c.Handle, c.CustomerId, c.CustomerName, c.CustomerIsRisky,
-                Enum.Parse<ConversationStatus>(c.Status),
-                c.HandOffReason is null ? null : Enum.Parse<HandOffReason>(c.HandOffReason),
-                c.AssistantReplies),
-            c.Messages.Select(m => new MessageInfo(m.Id, Enum.Parse<Sender>(m.Sender), m.Text, m.SentAt)).ToList());
+        new(ToSummary(c), c.Messages.Select(ToInfo).ToList());
+
+    private static ConversationSummary ToSummary(Conversation c) =>
+        new(c.Id, Enum.Parse<Channel>(c.Channel), c.Handle, c.CustomerId, c.CustomerName, c.CustomerIsRisky,
+            Enum.Parse<ConversationStatus>(c.Status),
+            c.HandOffReason is null ? null : Enum.Parse<HandOffReason>(c.HandOffReason),
+            c.AssistantReplies, c.Messages[^1].Text, c.Messages[^1].SentAt);
+
+    private static MessageInfo ToInfo(Message m) =>
+        new(m.Id, Enum.Parse<Sender>(m.Sender), m.Text, m.SentAt);
 }
