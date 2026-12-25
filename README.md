@@ -85,7 +85,7 @@ Each member commits their own module from their own account.
 | Member | GitHub | Module | Packages / classes |
 |:--|:--|:--|:--|
 | Olti Ramadani | [@oltiir](https://github.com/oltiir) | Inbox | `Closr.Api/Controllers/Inbox`, `Closr.Business.Inbox` (with `.Assistant` and `.Channels`), `Closr.Data.Inbox`, `frontend/src/modules/inbox` · Agent, Conversation, Message, `IInboxService`, `HandOffRules`, `IReplyStrategy`, `IChannel`, `ChannelFactory` |
-| Drilon Hysenaj | [@drilonhysenaj](https://github.com/drilonhysenaj) | Orders | `Closr.Api/Controllers/Orders`, `Closr.Business.Orders`, `Closr.Data.Orders`, `frontend/src/modules/orders` · Product, Order, OrderItem, `IOrderService` |
+| Drilon Hysenaj | [@drilonhysenaj](https://github.com/drilonhysenaj) | Orders | `Closr.Api/Controllers/Orders`, `Closr.Business.Orders`, `Closr.Data.Orders`, `frontend/src/modules/orders` · Product, Order, OrderItem, `IOrderService`, `OrderService`, `IProductRepository`, `IOrderRepository`, `OutOfStockException`, `RiskNotAcknowledgedException` |
 | Edmond Mehmeti | [@edmondubt](https://github.com/edmondubt) | Customers | `Closr.Api/Controllers/Customers`, `Closr.Business.Customers`, `Closr.Data.Customers`, `frontend/src/modules/customers` · Customer, ChannelIdentity, RiskFlag, MergeSuggestion, `ICustomerService`, `PhoneNumber` |
 
 Login, configuration, the channel simulator and the project skeleton are shared work.
