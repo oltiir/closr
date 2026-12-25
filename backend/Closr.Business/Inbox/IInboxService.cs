@@ -11,4 +11,6 @@ public interface IInboxService
     ConversationDetail? GetConversation(Guid conversationId);
 
     ConversationDetail? FindConversation(Channel channel, string handle);
+
+    ConversationDetail TakeConversation(Guid conversationId, Guid agentId);
 }

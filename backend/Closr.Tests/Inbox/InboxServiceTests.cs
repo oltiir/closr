@@ -10,6 +10,9 @@ namespace Closr.Tests.Inbox;
 
 public class InboxServiceTests
 {
+    private static readonly Guid Era = Guid.NewGuid();
+    private static readonly Guid Drita = Guid.NewGuid();
+
     private readonly InMemoryConversationRepository _conversations = new();
     private readonly InboxService _service;
 
@@ -59,5 +62,17 @@ public class InboxServiceTests
 
         Assert.Equal(ConversationStatus.WithAgent, chat.Summary.Status);
         Assert.Equal(Sender.Customer, Assert.Single(chat.Messages).Sender);
+    }
+
+    [Fact]
+    public void TakeConversation_AnotherAgentHasIt_Throws()
+    {
+        var chat = _service.ReceiveMessage(Channel.Instagram, "@test", "Dua të flas me një njeri");
+
+        var taken = _service.TakeConversation(chat.Summary.Id, Era);
+
+        Assert.Equal(ConversationStatus.WithAgent, taken.Summary.Status);
+        Assert.Throws<InvalidOperationException>(() => _service.TakeConversation(chat.Summary.Id, Drita));
+        Assert.Equal(Era, _conversations.Get(chat.Summary.Id)!.AgentId);
     }
 }
