@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import { setAgentId } from './agent.js'
 import { api } from './api.js'
 import Layout from './Layout.jsx'
 import LoginPage from './LoginPage.jsx'
@@ -14,28 +13,23 @@ function App() {
   // undefined: not known yet, null: nobody is signed in
   const [agent, setAgent] = useState(undefined)
 
-  const changeAgent = useCallback((next) => {
-    setAgentId(next?.id ?? null)
-    setAgent(next)
-  }, [])
-
   // The cookie survives a refresh, so ask the API who it belongs to
   useEffect(() => {
     api('/auth/me')
-      .then(changeAgent)
-      .catch(() => changeAgent(null))
-  }, [changeAgent])
+      .then(setAgent)
+      .catch(() => setAgent(null))
+  }, [])
 
   // api.js sends this when the API answers 401
   useEffect(() => {
-    const signOut = () => changeAgent(null)
+    const signOut = () => setAgent(null)
     window.addEventListener('signed-out', signOut)
     return () => window.removeEventListener('signed-out', signOut)
-  }, [changeAgent])
+  }, [])
 
   async function logOut() {
     await api('/auth/logout', { method: 'POST' })
-    changeAgent(null)
+    setAgent(null)
   }
 
   if (agent === undefined) return null
@@ -43,7 +37,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<LoginRoute agent={agent} onSignIn={changeAgent} />} />
+        <Route path="/login" element={<LoginRoute agent={agent} onSignIn={setAgent} />} />
         <Route element={<Layout agent={agent} onLogOut={logOut} />}>
           {/* The simulator plays the customer, so it needs no login */}
           <Route path="/simulator" element={<SimulatorPage />} />
