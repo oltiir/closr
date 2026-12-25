@@ -86,6 +86,14 @@ public class InboxService(
         return ToInfo(conversation.Messages[^1]);
     }
 
+    public void Resolve(Guid conversationId)
+    {
+        var conversation = GetOrThrow(conversationId);
+        conversation.Status = nameof(ConversationStatus.Resolved);
+        conversation.AgentId = null;
+        conversations.Save();
+    }
+
     private Conversation GetOrThrow(Guid id) =>
         conversations.Get(id) ?? throw new KeyNotFoundException($"Conversation {id} does not exist.");
 
