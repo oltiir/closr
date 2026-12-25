@@ -206,3 +206,64 @@
   justify-content: space-between;
   gap: 12px;
 }
+
+.customer {
+  flex: 0 0 300px;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 13px;
+}
+
+.customer section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.customer-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.customer h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.customer dl {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px 12px;
+  margin: 6px 0 0;
+}
+
+.customer dt {
+  color: var(--muted);
+}
+
+.customer dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.no-orders,
+.customer .error {
+  margin: 20px;
+}
+
+.order-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.order-total {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
