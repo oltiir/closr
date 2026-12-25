@@ -6,5 +6,9 @@ public interface IInboxService
 {
     ConversationDetail ReceiveMessage(Channel channel, string handle, string text);
 
+    IReadOnlyList<ConversationSummary> ListConversations(ConversationStatus? status);
+
+    ConversationDetail? GetConversation(Guid conversationId);
+
     ConversationDetail? FindConversation(Channel channel, string handle);
 }
