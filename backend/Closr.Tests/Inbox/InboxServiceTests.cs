@@ -16,6 +16,7 @@ public class InboxServiceTests
 
     private readonly InMemoryConversationRepository _conversations = new();
     private readonly InMemoryAgentRepository _agents = new();
+    private readonly FakeCustomerService _customers = new();
     private readonly InboxService _service;
 
     public InboxServiceTests()
@@ -27,7 +28,8 @@ public class InboxServiceTests
             _conversations,
             _agents,
             new KeywordReplyStrategy(orders),
-            new ChannelFactory(NullLogger<SimulatorChannel>.Instance));
+            new ChannelFactory(NullLogger<SimulatorChannel>.Instance),
+            _customers);
     }
 
     [Fact]
@@ -65,6 +67,29 @@ public class InboxServiceTests
 
         Assert.Equal(ConversationStatus.WithAgent, chat.Summary.Status);
         Assert.Equal(Sender.Customer, Assert.Single(chat.Messages).Sender);
+    }
+
+    [Fact]
+    public void ReceiveMessage_GetsCustomerFromCustomersModule()
+    {
+        var customer = _customers.ResolveCustomer(Channel.Instagram, "@test");
+
+        var chat = _service.ReceiveMessage(Channel.Instagram, "@test", "Sa kushton Naruto 1?");
+
+        Assert.Equal(customer.Id, chat.Summary.CustomerId);
+        Assert.Equal(customer.Name, chat.Summary.CustomerName);
+        Assert.False(chat.Summary.CustomerIsRisky);
+    }
+
+    [Fact]
+    public void ReceiveMessage_CustomerBecomesRisky_ShowsRisk()
+    {
+        var chat = _service.ReceiveMessage(Channel.Instagram, "@test", "Sa kushton Naruto 1?");
+        _customers.RiskyIds.Add(chat.Summary.CustomerId);
+
+        chat = _service.ReceiveMessage(Channel.Instagram, "@test", "Sa kushton Naruto 1?");
+
+        Assert.True(chat.Summary.CustomerIsRisky);
     }
 
     [Fact]
