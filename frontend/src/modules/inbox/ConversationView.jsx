@@ -38,7 +38,13 @@ function ConversationView({ id, onChange }) {
 
   function sendReply(event) {
     event.preventDefault()
-    run('reply', { text })
+    if (busy || !text.trim()) return
+    run('reply', { text: text.trim() })
+  }
+
+  // Enter dergon, Shift+Enter hap rresht te ri
+  function handleKeyDown(event) {
+    if (event.key === 'Enter' && !event.shiftKey) sendReply(event)
   }
 
   if (!data) {
@@ -99,6 +105,7 @@ function ConversationView({ id, onChange }) {
             placeholder="Write a reply…"
             value={text}
             onChange={(event) => setText(event.target.value)}
+            onKeyDown={handleKeyDown}
           />
           <div className="reply-bottom">
             <span className="muted small">{hints[chat.status]}</span>
