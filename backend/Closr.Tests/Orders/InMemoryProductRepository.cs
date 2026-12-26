@@ -16,4 +16,14 @@ public class InMemoryProductRepository : IProductRepository
 
     public IReadOnlyList<string> ListSeries() =>
         Products.Select(p => p.Series).Distinct().Order().ToList();
+
+    public bool Update(Guid id, decimal price, int stock)
+    {
+        var product = Get(id);
+        if (product is null) return false;
+
+        product.Price = price;
+        product.Stock = stock;
+        return true;
+    }
 }

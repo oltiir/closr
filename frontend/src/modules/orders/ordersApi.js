@@ -11,6 +11,11 @@ export function euro(amount) {
   return `€${amount.toFixed(2)}`
 }
 
+// product has price and stock
+export function updateProduct(productId, product) {
+  return api(`/products/${productId}`, { method: 'PUT', body: product })
+}
+
 export function createOrder(order) {
   return api('/orders', { method: 'POST', body: order })
 }
