@@ -1,5 +1,6 @@
 using Closr.Data.Inbox;
 using Closr.Data.Orders;
+using Closr.Data.Customers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -23,7 +24,8 @@ public static class DataServiceCollectionExtensions
         services.AddScoped<IAgentRepository, AgentRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
-
+        services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IMergeSuggestionRepository, MergeSuggestionRepository>();
         return services;
     }
 

@@ -2,6 +2,7 @@ using Closr.Business.Inbox;
 using Closr.Business.Inbox.Assistant;
 using Closr.Business.Inbox.Channels;
 using Closr.Business.Orders;
+using Closr.Business.Customers;
 using Closr.Data;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,7 +22,7 @@ public static class BusinessServiceCollectionExtensions
         services.AddScoped<IReplyStrategy, KeywordReplyStrategy>();
         services.AddScoped<ChannelFactory>();
         services.AddScoped<IOrderService, OrderService>();
-
+        services.AddScoped<ICustomerService, CustomerService>();
         return services;
     }
 
