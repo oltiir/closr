@@ -94,9 +94,11 @@ public class InboxService(
         return ToInfo(conversation.Messages[^1]);
     }
 
-    public void Resolve(Guid conversationId)
+    public void Resolve(Guid conversationId, Guid agentId)
     {
         var conversation = GetOrThrow(conversationId);
+        CheckAgent(conversation, agentId);
+
         conversation.Status = nameof(ConversationStatus.Resolved);
         conversation.AgentId = null;
         conversations.Save();
@@ -116,14 +118,19 @@ public class InboxService(
     private Conversation GetOrThrow(Guid id) =>
         conversations.Get(id) ?? throw new KeyNotFoundException($"Conversation {id} does not exist.");
 
-    // Nje bisede e merr vetem nje agjent
+    // Nje bisede e ka vetem nje agjent
+    private static void CheckAgent(Conversation conversation, Guid agentId)
+    {
+        if (conversation.AgentId is not null && conversation.AgentId != agentId)
+            throw new InvalidOperationException("Another agent has this conversation.");
+    }
+
     private static void Take(Conversation conversation, Guid agentId)
     {
         if (conversation.Status == nameof(ConversationStatus.Resolved))
             throw new InvalidOperationException("This conversation is closed.");
 
-        if (conversation.AgentId is not null && conversation.AgentId != agentId)
-            throw new InvalidOperationException("Another agent has this conversation.");
+        CheckAgent(conversation, agentId);
 
         conversation.Status = nameof(ConversationStatus.WithAgent);
         conversation.AgentId = agentId;
@@ -158,14 +165,20 @@ public class InboxService(
             SentAt = DateTime.UtcNow
         });
 
-    private static ConversationDetail ToDetail(Conversation c) =>
+    private ConversationDetail ToDetail(Conversation c) =>
         new(ToSummary(c), c.Messages.Select(ToInfo).ToList());
 
-    private static ConversationSummary ToSummary(Conversation c) =>
-        new(c.Id, Enum.Parse<Channel>(c.Channel), c.Handle, c.CustomerId, c.CustomerName, c.CustomerIsRisky,
+    // Emri dhe rreziku lexohen gjithmone nga Customers
+    private ConversationSummary ToSummary(Conversation c)
+    {
+        var customer = customers.GetCustomer(c.CustomerId)?.Customer;
+
+        return new(c.Id, Enum.Parse<Channel>(c.Channel), c.Handle,
+            customer?.Id ?? c.CustomerId, customer?.Name ?? c.CustomerName, customer?.IsRisky ?? c.CustomerIsRisky,
             Enum.Parse<ConversationStatus>(c.Status),
             c.HandOffReason is null ? null : Enum.Parse<HandOffReason>(c.HandOffReason),
             c.AssistantReplies, c.Messages[^1].Text, c.Messages[^1].SentAt);
+    }
 
     private static MessageInfo ToInfo(Message m) =>
         new(m.Id, Enum.Parse<Sender>(m.Sender), m.Text, m.SentAt);

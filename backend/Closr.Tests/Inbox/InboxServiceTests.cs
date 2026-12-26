@@ -93,6 +93,16 @@ public class InboxServiceTests
     }
 
     [Fact]
+    public void GetConversation_CustomerBecomesRisky_ShowsRiskAtOnce()
+    {
+        var chat = _service.ReceiveMessage(Channel.Instagram, "@test", "Sa kushton Naruto 1?");
+        _customers.RiskyIds.Add(chat.Summary.CustomerId);
+
+        Assert.True(_service.GetConversation(chat.Summary.Id)!.Summary.CustomerIsRisky);
+        Assert.True(Assert.Single(_service.ListConversations(null)).CustomerIsRisky);
+    }
+
+    [Fact]
     public void ReceiveMessage_EachChatHasItsOwnCustomer()
     {
         var first = _service.ReceiveMessage(Channel.Instagram, "@first", "Sa kushton Naruto 1?").Summary.CustomerId;
@@ -135,7 +145,7 @@ public class InboxServiceTests
         var id = _service.ReceiveMessage(Channel.Instagram, "@test", "Dua të flas me një njeri").Summary.Id;
         _service.TakeConversation(id, Era);
 
-        _service.Resolve(id);
+        _service.Resolve(id, Era);
 
         Assert.Equal(ConversationStatus.Resolved, _service.GetConversation(id)!.Summary.Status);
         Assert.Null(_conversations.Get(id)!.AgentId);
@@ -146,6 +156,18 @@ public class InboxServiceTests
         Assert.Equal(ConversationStatus.WithAssistant, chat.Summary.Status);
         Assert.Null(chat.Summary.HandOffReason);
         Assert.Equal(1, chat.Summary.AssistantReplies);
+    }
+
+    [Fact]
+    public void Resolve_AnotherAgentHasIt_Throws()
+    {
+        var id = _service.ReceiveMessage(Channel.Instagram, "@test", "Dua të flas me një njeri").Summary.Id;
+        _service.TakeConversation(id, Era);
+
+        Assert.Throws<InvalidOperationException>(() => _service.Resolve(id, Drita));
+
+        Assert.Equal(ConversationStatus.WithAgent, _service.GetConversation(id)!.Summary.Status);
+        Assert.Equal(Era, _conversations.Get(id)!.AgentId);
     }
 
     [Fact]

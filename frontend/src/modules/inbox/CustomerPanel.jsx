@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { api } from '../../api.js'
 import { usePolling } from '../../usePolling.js'
 import NewOrderForm from '../orders/NewOrderForm.jsx'
 import Avatar from './Avatar.jsx'
@@ -16,6 +18,19 @@ function euro(amount) {
 
 function CustomerPanel({ chat }) {
   const { data: orders, error, reload } = usePolling(`/orders?customerId=${chat.customerId}`)
+  const [sendError, setSendError] = useState('')
+
+  // Klienti merr mesazh per porosine
+  async function tellCustomer(order) {
+    setSendError('')
+    reload()
+    const text = `Porosia #${order.number} u krijua. Paguani ${order.total.toFixed(2)} € kur ta merrni.`
+    try {
+      await api(`/conversations/${chat.id}/reply`, { method: 'POST', body: { text } })
+    } catch (err) {
+      setSendError(`The order is saved, but the customer got no message. ${err.message}`)
+    }
+  }
 
   return (
     <aside className="customer">
@@ -24,6 +39,12 @@ function CustomerPanel({ chat }) {
           <Avatar name={nameOf(chat)} />
           <h3>{nameOf(chat)}</h3>
         </div>
+        {chat.customerIsRisky && (
+          <div className="banner banner-red">
+            <strong>Refused a parcel before.</strong> A warning, not a block. Check the address and phone
+            before you send.
+          </div>
+        )}
         <dl>
           <dt>Channel</dt>
           <dd>{chat.channel}</dd>
@@ -34,8 +55,9 @@ function CustomerPanel({ chat }) {
         </dl>
       </section>
 
-      <NewOrderForm customerId={chat.customerId} isRisky={chat.customerIsRisky} onCreated={reload} />
+      <NewOrderForm customerId={chat.customerId} isRisky={chat.customerIsRisky} onCreated={tellCustomer} />
 
+      {sendError && <p className="error">{sendError}</p>}
       {error && <p className="error">{error.message}</p>}
       {orders?.length === 0 && <p className="muted no-orders">No orders yet.</p>}
 
