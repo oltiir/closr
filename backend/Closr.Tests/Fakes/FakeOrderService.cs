@@ -1,3 +1,4 @@
+using Closr.Business.Customers;
 using Closr.Business.Orders;
 
 namespace Closr.Tests.Fakes;
@@ -38,5 +39,8 @@ public class FakeOrderService : IOrderService
         throw new NotSupportedException("FakeOrderService only answers lookups.");
 
     public void HandToCourier(Guid orderId) =>
+        throw new NotSupportedException("FakeOrderService only answers lookups.");
+
+    public void RecordDelivery(Guid orderId, DeliveryOutcome outcome) =>
         throw new NotSupportedException("FakeOrderService only answers lookups.");
 }
