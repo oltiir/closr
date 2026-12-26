@@ -16,6 +16,12 @@ public class ProductRepository(ClosrDbContext db) : IProductRepository
     public IReadOnlyList<string> ListSeries() =>
         db.Products.Select(p => p.Series).Distinct().OrderBy(series => series).ToList();
 
+    public void Add(Product product)
+    {
+        db.Products.Add(product);
+        db.SaveChanges();
+    }
+
     public bool Update(Guid id, decimal price, int stock) =>
         db.Products
             .Where(p => p.Id == id)

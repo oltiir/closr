@@ -14,6 +14,10 @@ public class ProductsController(IOrderService orders) : ControllerBase
     [HttpGet("series")]
     public IReadOnlyList<string> ListSeries() => orders.ListSeries();
 
+    [HttpPost]
+    public ProductInfo Add(AddProductRequest request) =>
+        orders.AddProduct(request.Series, request.Volume, request.Price, request.Stock);
+
     [HttpPut("{id:guid}")]
     public ProductInfo Update(Guid id, UpdateProductRequest request) =>
         orders.UpdateProduct(id, request.Price, request.Stock);

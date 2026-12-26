@@ -20,6 +20,31 @@ public class OrderService(IProductRepository products, IOrderRepository orders, 
 
     public IReadOnlyList<ProductInfo> ListProducts() => products.List().Select(ToInfo).ToList();
 
+    public ProductInfo AddProduct(string series, int volume, decimal price, int stock)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(series);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(volume);
+        CheckPriceAndStock(price, stock);
+
+        series = series.Trim();
+        if (products.Find(series, volume) is not null)
+        {
+            throw new InvalidOperationException($"{series} vol. {volume} is already in the catalogue.");
+        }
+
+        var product = new Product
+        {
+            Id = Guid.NewGuid(),
+            Series = series,
+            Volume = volume,
+            Price = price,
+            Stock = stock
+        };
+        products.Add(product);
+
+        return ToInfo(product);
+    }
+
     public ProductInfo UpdateProduct(Guid productId, decimal price, int stock)
     {
         CheckPriceAndStock(price, stock);

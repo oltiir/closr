@@ -52,6 +52,38 @@ public class OrderServiceTests
     }
 
     [Fact]
+    public void AddProduct_NewVolume_IsInTheCatalogue()
+    {
+        var info = _service.AddProduct(" Bleach ", 1, 7.90m, 3);
+
+        Assert.Equal("Bleach", info.Series);
+        Assert.Equal(info, _service.GetProductInfo("Bleach", 1));
+        Assert.Equal(["Bleach"], _service.ListSeries());
+    }
+
+    [Fact]
+    public void AddProduct_SameVolumeTwice_Throws()
+    {
+        AddProduct("Naruto", 1, stock: 4);
+
+        Assert.Throws<InvalidOperationException>(() => _service.AddProduct("Naruto", 1, 7.50m, 1));
+
+        Assert.Single(_products.Products);
+    }
+
+    [Theory]
+    [InlineData(" ", 1, 7, 1)]
+    [InlineData("Naruto", 0, 7, 1)]
+    [InlineData("Naruto", 1, 0, 1)]
+    [InlineData("Naruto", 1, 7, -1)]
+    public void AddProduct_BadInput_ThrowsArgument(string series, int volume, int price, int stock)
+    {
+        Assert.ThrowsAny<ArgumentException>(() => _service.AddProduct(series, volume, price, stock));
+
+        Assert.Empty(_products.Products);
+    }
+
+    [Fact]
     public void UpdateProduct_ChangesPriceAndStock()
     {
         var naruto = AddProduct("Naruto", 3, stock: 0);
