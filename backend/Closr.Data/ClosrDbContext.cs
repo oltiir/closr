@@ -1,15 +1,11 @@
 using Closr.Data.Inbox;
 using Closr.Data.Orders;
 using Microsoft.EntityFrameworkCore;
+using Closr.Data.Customers;
 
 namespace Closr.Data;
 
-/// <summary>
-/// The one database session for all three modules.
-/// Each module adds its tables here with one line, for example:
-/// <c>public DbSet&lt;Conversation&gt; Conversations =&gt; Set&lt;Conversation&gt;();</c>
-/// and keeps the table setup (an <see cref="IEntityTypeConfiguration{TEntity}"/>) in its own folder.
-/// </summary>
+
 public class ClosrDbContext(DbContextOptions<ClosrDbContext> options) : DbContext(options)
 {
     public DbSet<Agent> Agents => Set<Agent>();
@@ -24,6 +20,14 @@ public class ClosrDbContext(DbContextOptions<ClosrDbContext> options) : DbContex
 
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
+
+    public DbSet<Customer> Customers => Set<Customer>();
+
+    public DbSet<ChannelIdentity> ChannelIdentities => Set<ChannelIdentity>();
+
+    public DbSet<RiskFlag> RiskFlags => Set<RiskFlag>();
+
+    public DbSet<MergeSuggestion> MergeSuggestions => Set<MergeSuggestion>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Finds every IEntityTypeConfiguration in Closr.Data, so the modules never edit this method.
