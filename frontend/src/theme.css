@@ -206,7 +206,8 @@ button:disabled {
   font-weight: 700;
 }
 
-.menu a {
+.menu a,
+.menu .log-out {
   display: grid;
   place-items: center;
   width: 44px;
@@ -215,7 +216,13 @@ button:disabled {
   color: var(--muted);
 }
 
-.menu a:hover {
+.menu .log-out {
+  border: 0;
+  background: none;
+}
+
+.menu a:hover,
+.menu .log-out:hover {
   background: var(--bg);
 }
 
@@ -224,7 +231,7 @@ button:disabled {
   color: var(--teal);
 }
 
-.menu a:last-child {
+.menu a:last-of-type {
   margin-top: auto;
 }
 

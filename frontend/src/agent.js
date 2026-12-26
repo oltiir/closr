@@ -1,2 +1,6 @@
-// TODO: merr agjentin nga login-i. Tani eshte gjithmone Era
-export const agentId = 'e0000000-0000-0000-0000-000000000001'
+// The id of the signed-in agent. App sets it, and every import sees the new value.
+export let agentId = null
+
+export function setAgentId(id) {
+  agentId = id
+}

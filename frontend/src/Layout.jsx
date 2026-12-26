@@ -38,7 +38,7 @@ const links = [
   },
 ]
 
-function Layout() {
+function Layout({ agent, onLogOut }) {
   return (
     <div className="layout">
       <nav className="menu">
@@ -48,6 +48,18 @@ function Layout() {
             <svg viewBox="0 0 24 24">{link.icon}</svg>
           </NavLink>
         ))}
+        {agent && (
+          <button
+            className="log-out"
+            title={`Log out ${agent.name}`}
+            aria-label={`Log out ${agent.name}`}
+            onClick={onLogOut}
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+          </button>
+        )}
       </nav>
       <main className="content">
         <Outlet />

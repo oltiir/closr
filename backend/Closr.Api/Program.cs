@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Closr.Api;
 using Closr.Business;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,7 +61,16 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllers();
+// Every /api route needs a signed-in agent. The simulator plays the customer, who has no account.
+var api = app.MapControllers();
+api.RequireAuthorization();
+api.Add(endpoint =>
+{
+    if (endpoint is RouteEndpointBuilder route && route.RoutePattern.RawText?.StartsWith("api/simulator") == true)
+    {
+        endpoint.Metadata.Add(new AllowAnonymousAttribute());
+    }
+});
 
 // "Healthy" when the API can reach the database, "Unhealthy" (503) when it can't.
 app.MapHealthChecks("/health");
