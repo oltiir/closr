@@ -182,6 +182,8 @@ function NewOrderForm({ customerId, isRisky = false, onCreated }) {
           className="field"
           type="tel"
           maxLength="50"
+          pattern="\+?[\d ]{8,15}"
+          title="Only numbers, for example 044 123 456"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
         />
