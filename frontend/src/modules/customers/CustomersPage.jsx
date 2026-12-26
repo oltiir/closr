@@ -64,8 +64,21 @@ function ContactForm({ customer, onSaved }) {
   return (
     <form className="card" onSubmit={save}>
       <h2>Contact</h2>
-      <input className="field" placeholder="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
-      <input className="field" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <label>
+        Phone
+        <input
+          className="field"
+          type="tel"
+          pattern="\+?[\d ]{8,15}"
+          title="Only numbers, for example 044 123 456"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+        />
+      </label>
+      <label>
+        Email
+        <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </label>
       <div className="actions">
         <button className="btn btn-primary">Save</button>
       </div>
@@ -129,6 +142,7 @@ function CustomersPage() {
         <h1>Customers</h1>
         <input className="field" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
         {customers.error && <p className="error">{customers.error.message}</p>}
+        {customers.data?.length === 0 && <p className="muted">No customers found.</p>}
         {customers.data?.map((customer) => (
           <button
             key={customer.id}
