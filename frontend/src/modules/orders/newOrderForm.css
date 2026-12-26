@@ -1,0 +1,114 @@
+.new-order {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 13px;
+}
+
+/* The inbox panel gives its errors a margin, the form already has its own spacing. */
+form.new-order .error {
+  margin: 0;
+}
+
+.new-order label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.new-order-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.new-order-total {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.new-order-total strong {
+  font-size: 18px;
+}
+
+.new-order-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.new-order-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.new-order-volume div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.new-order-volume strong {
+  font-weight: 500;
+}
+
+.new-order-volume .field {
+  width: 60px;
+  height: 40px;
+}
+
+.new-order-volume .btn {
+  padding: 0 10px;
+}
+
+.new-order-short {
+  border-color: var(--red);
+}
+
+.new-order-short .muted {
+  color: var(--red);
+}
+
+.new-order-other {
+  border-style: dashed;
+}
+
+.new-order-other .btn {
+  border-color: var(--teal-soft);
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.new-order .new-order-risk {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-weight: 400;
+}
+
+.new-order-risk input {
+  flex: 0 0 16px;
+  height: 16px;
+  margin: 1px 0 0;
+}
+
+.new-order-done {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+}
