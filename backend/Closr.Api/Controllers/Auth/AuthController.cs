@@ -16,7 +16,7 @@ public class AuthController(IInboxService inbox) : ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<AgentInfo>> Login(LoginRequest request)
     {
-        var agent = inbox.AuthenticateAgent(request.Email.Trim(), request.Password);
+        var agent = inbox.AuthenticateAgent(request.Email.Trim().ToLower(), request.Password);
         if (agent is null)
         {
             // The same answer for a wrong email and a wrong password, so nobody can find out which emails exist.
