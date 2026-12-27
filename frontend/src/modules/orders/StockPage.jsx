@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { usePolling } from '../../usePolling.js'
 import { euro } from './ordersApi.js'
+import ProductDialog from './ProductDialog.jsx'
 import './orders.css'
 
 const levels = {
@@ -15,15 +16,21 @@ function levelOf(product) {
 }
 
 function StockPage() {
-  const { data, error } = usePolling('/products')
+  const { data, error, reload } = usePolling('/products')
   const [filter, setFilter] = useState('')
   const [search, setSearch] = useState('')
+  const [editing, setEditing] = useState(null)
 
   const products = data ?? []
   const withLevel = (level) => products.filter((product) => !level || levelOf(product) === level)
   const shown = withLevel(filter).filter((product) =>
     `${product.series} vol. ${product.volume}`.toLowerCase().includes(search.trim().toLowerCase()),
   )
+  function saved() {
+    setEditing(null)
+    reload()
+  }
+
   const seriesCount = new Set(products.map((product) => product.series)).size
   const filters = [
     ['', 'All'],
@@ -77,6 +84,7 @@ function StockPage() {
               <th className="number">Price</th>
               <th className="number">In stock</th>
               <th>Status</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -93,6 +101,13 @@ function StockPage() {
                   <td>
                     <span className={level.badge ? `badge ${level.badge}` : 'muted'}>{level.text}</span>
                   </td>
+                  <td>
+                    <div className="next-step">
+                      <button className="btn" onClick={() => setEditing(product)}>
+                        Edit
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               )
             })}
@@ -100,6 +115,8 @@ function StockPage() {
         </table>
         {data && shown.length === 0 && <p className="table-empty muted">No volumes here.</p>}
       </div>
+
+      {editing && <ProductDialog product={editing} onClose={() => setEditing(null)} onSaved={saved} />}
     </div>
   )
 }

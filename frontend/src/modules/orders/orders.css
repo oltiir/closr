@@ -112,7 +112,8 @@
   font-weight: 600;
 }
 
-.refuse {
+.refuse,
+.product-dialog {
   width: 460px;
   max-width: calc(100vw - 32px);
   padding: 24px;
@@ -121,7 +122,8 @@
   color: var(--ink);
 }
 
-.refuse::backdrop {
+.refuse::backdrop,
+.product-dialog::backdrop {
   background: rgb(26 26 26 / 45%);
 }
 
@@ -147,6 +149,18 @@
   gap: 0;
   background: var(--red-soft);
   color: var(--red);
+}
+
+.product-dialog form,
+.product-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.product-dialog form {
+  gap: 14px;
+  margin-top: 14px;
 }
 
 .refuse-buttons {

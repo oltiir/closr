@@ -52,6 +52,38 @@ public class OrderServiceTests
     }
 
     [Fact]
+    public void UpdateProduct_ChangesPriceAndStock()
+    {
+        var naruto = AddProduct("Naruto", 3, stock: 0);
+
+        var info = _service.UpdateProduct(naruto.Id, 6.90m, 5);
+
+        Assert.Equal(6.90m, info.Price);
+        Assert.Equal(5, info.Stock);
+        Assert.Equal(5, _service.GetProductInfo("Naruto", 3)!.Stock);
+    }
+
+    [Theory]
+    [InlineData(0, 5)]
+    [InlineData(-1, 5)]
+    [InlineData(7, -1)]
+    public void UpdateProduct_BadInput_ThrowsArgumentAndChangesNothing(int price, int stock)
+    {
+        var naruto = AddProduct("Naruto", 1, stock: 4);
+
+        Assert.Throws<ArgumentException>(() => _service.UpdateProduct(naruto.Id, price, stock));
+
+        Assert.Equal(7.50m, naruto.Price);
+        Assert.Equal(4, naruto.Stock);
+    }
+
+    [Fact]
+    public void UpdateProduct_UnknownProduct_ThrowsKeyNotFound()
+    {
+        Assert.Throws<KeyNotFoundException>(() => _service.UpdateProduct(Guid.NewGuid(), 7.50m, 1));
+    }
+
+    [Fact]
     public void GetOrderStatus_UnknownOrder_ReturnsNull()
     {
         Assert.Null(_service.GetOrderStatus(Guid.NewGuid()));

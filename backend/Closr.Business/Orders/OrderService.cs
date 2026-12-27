@@ -20,6 +20,18 @@ public class OrderService(IProductRepository products, IOrderRepository orders, 
 
     public IReadOnlyList<ProductInfo> ListProducts() => products.List().Select(ToInfo).ToList();
 
+    public ProductInfo UpdateProduct(Guid productId, decimal price, int stock)
+    {
+        CheckPriceAndStock(price, stock);
+
+        if (!products.Update(productId, price, stock))
+        {
+            throw new KeyNotFoundException($"Product {productId} is not in the catalogue.");
+        }
+
+        return ToInfo(products.Get(productId)!);
+    }
+
     public OrderInfo CreateOrder(
         Guid customerId, IReadOnlyList<OrderLine> lines, string address, string phone, bool riskAcknowledged)
     {
@@ -121,6 +133,19 @@ public class OrderService(IProductRepository products, IOrderRepository orders, 
 
     public IReadOnlyList<OrderInfo> FindOrdersByCustomer(Guid customerId) =>
         orders.ListByCustomer(customerId).Select(ToInfo).ToList();
+
+    private static void CheckPriceAndStock(decimal price, int stock)
+    {
+        if (price <= 0)
+        {
+            throw new ArgumentException("The price must be greater than 0.", nameof(price));
+        }
+
+        if (stock < 0)
+        {
+            throw new ArgumentException("The stock cannot be less than 0.", nameof(stock));
+        }
+    }
 
     // Keeps the price of this moment, so a later price change does not touch the order.
     private OrderItem ToItem(OrderLine line)

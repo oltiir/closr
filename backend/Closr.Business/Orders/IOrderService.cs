@@ -17,6 +17,9 @@ public interface IOrderService
     /// <summary>Returns the whole catalogue, including the volumes that are sold out.</summary>
     IReadOnlyList<ProductInfo> ListProducts();
 
+    /// <summary>Changes the price and the number of copies of a volume. Existing orders keep their price.</summary>
+    ProductInfo UpdateProduct(Guid productId, decimal price, int stock);
+
     /// <summary>Creates a confirmed order and takes its products out of the stock.</summary>
     /// <exception cref="OutOfStockException">A product does not have enough stock.</exception>
     /// <exception cref="RiskNotAcknowledgedException">
