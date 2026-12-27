@@ -1,3 +1,4 @@
+using Closr.Business.Customers;
 using Closr.Business.Inbox.Assistant;
 using Closr.Business.Inbox.Channels;
 using Closr.Data.Inbox;
@@ -9,7 +10,8 @@ public class InboxService(
     IConversationRepository conversations,
     IAgentRepository agents,
     IReplyStrategy assistant,
-    ChannelFactory channels) : IInboxService
+    ChannelFactory channels,
+    ICustomerService customers) : IInboxService
 {
     // Ruan mesazhin, pastaj pergjigjet asistenti ose pritet agjenti
     public ConversationDetail ReceiveMessage(Channel channel, string handle, string text)
@@ -25,12 +27,16 @@ public class InboxService(
                 Id = Guid.NewGuid(),
                 Channel = channel.ToString(),
                 Handle = handle,
-                // TODO: merr klientin nga moduli Customers
-                CustomerId = Guid.NewGuid(),
                 Status = nameof(ConversationStatus.WithAssistant)
             };
             conversations.Add(conversation);
         }
+
+        // Klienti vjen nga moduli Customers
+        var customer = customers.ResolveCustomer(channel, handle);
+        conversation.CustomerId = customer.Id;
+        conversation.CustomerName = customer.Name;
+        conversation.CustomerIsRisky = customer.IsRisky;
 
         // Biseda e mbyllur hapet prape
         if (conversation.Status == nameof(ConversationStatus.Resolved))
