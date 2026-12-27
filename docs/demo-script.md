@@ -1,8 +1,5 @@
 # Closr – Demo script
 
-Version 1. The steps follow the planned screens and demo data. The final version comes after two
-clean runs of the finished application.
-
 Each member presents the steps of their own module. The demo starts from an empty database, so the
 numbers below are the same in every run.
 
@@ -42,7 +39,7 @@ way, because the assistant uses the keyword rules and needs no outside service.
 
 | Steps | Shows | In the documents |
 |:--|:--|:--|
-| 2, 3, 5, 9 | The assistant answers the easy questions and hands off the rest | SAD 2.3 |
-| 4, 8 | An order in the chat takes real stock, and the last copy is sold only once | SAD 3.1, DDD Orders 2.3 |
-| 4, 6 | A refused parcel returns the stock and warns the agent next time | SAD 2.6.3 |
-| 7 | One customer with two accounts becomes one profile | SAD 2.5 |
+| 2, 3, 5, 9 | The assistant answers the easy questions and hands off the rest | 5.2 |
+| 4, 8 | An order in the chat takes real stock, and the last copy is sold only once | 5.4, 6.2 |
+| 4, 6 | A refused parcel returns the stock and warns the agent next time | 5.4.3 |
+| 7 | One customer with two accounts becomes one profile | 5.3 |
