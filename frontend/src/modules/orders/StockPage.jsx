@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { usePolling } from '../../usePolling.js'
 import { euro } from './ordersApi.js'
+import ProductDialog from './ProductDialog.jsx'
 import './orders.css'
 
 const levels = {
@@ -15,16 +16,28 @@ function levelOf(product) {
 }
 
 function StockPage() {
-  const { data, error } = usePolling('/products')
+  const { data, error, reload } = usePolling('/products')
   const [filter, setFilter] = useState('')
   const [search, setSearch] = useState('')
+  const [editing, setEditing] = useState(null)
+  const [adding, setAdding] = useState(false)
 
   const products = data ?? []
   const withLevel = (level) => products.filter((product) => !level || levelOf(product) === level)
   const shown = withLevel(filter).filter((product) =>
     `${product.series} vol. ${product.volume}`.toLowerCase().includes(search.trim().toLowerCase()),
   )
-  const seriesCount = new Set(products.map((product) => product.series)).size
+  function closeDialog() {
+    setEditing(null)
+    setAdding(false)
+  }
+
+  function saved() {
+    closeDialog()
+    reload()
+  }
+
+  const seriesNames = [...new Set(products.map((product) => product.series))]
   const filters = [
     ['', 'All'],
     ['Low', levels.Low.text],
@@ -33,12 +46,17 @@ function StockPage() {
 
   return (
     <div className="page orders-page">
-      <header>
-        <h1>Stock</h1>
-        <p className="muted">
-          {data && `${products.length} volumes in ${seriesCount} series. `}
-          Orders take copies off and refused parcels put them back.
-        </p>
+      <header className="orders-header">
+        <div>
+          <h1>Stock</h1>
+          <p className="muted">
+            {data && `${products.length} volumes in ${seriesNames.length} series. `}
+            Orders take copies off and refused parcels put them back.
+          </p>
+        </div>
+        <button className="btn btn-primary" onClick={() => setAdding(true)}>
+          Add a volume
+        </button>
       </header>
 
       <div className="orders-chips">
@@ -77,6 +95,7 @@ function StockPage() {
               <th className="number">Price</th>
               <th className="number">In stock</th>
               <th>Status</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -93,6 +112,13 @@ function StockPage() {
                   <td>
                     <span className={level.badge ? `badge ${level.badge}` : 'muted'}>{level.text}</span>
                   </td>
+                  <td>
+                    <div className="next-step">
+                      <button className="btn" onClick={() => setEditing(product)}>
+                        Edit
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               )
             })}
@@ -100,6 +126,10 @@ function StockPage() {
         </table>
         {data && shown.length === 0 && <p className="table-empty muted">No volumes here.</p>}
       </div>
+
+      {(adding || editing) && (
+        <ProductDialog product={editing} seriesNames={seriesNames} onClose={closeDialog} onSaved={saved} />
+      )}
     </div>
   )
 }

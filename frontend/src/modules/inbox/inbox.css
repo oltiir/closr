@@ -77,6 +77,12 @@
   white-space: nowrap;
 }
 
+.chat-row-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
 .avatar {
   display: grid;
   flex: 0 0 36px;
@@ -129,6 +135,12 @@
   border-color: var(--amber-soft);
   background: var(--amber-soft);
   color: var(--amber);
+}
+
+.banner-red {
+  border-color: var(--red-soft);
+  background: var(--red-soft);
+  color: var(--red);
 }
 
 .messages {
@@ -227,6 +239,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.customer .banner {
+  margin: 0;
 }
 
 .customer h3 {

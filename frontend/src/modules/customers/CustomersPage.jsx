@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api } from '../../api.js'
 import { usePolling } from '../../usePolling.js'
+import CustomerOrders from './CustomerOrders.jsx'
 import './customers.css'
 
 function Contact({ customer }) {
@@ -102,6 +103,7 @@ function Profile({ id, onSaved }) {
           </p>
         ))}
       </section>
+      <CustomerOrders customerId={data.customer.id} />
       <ContactForm customer={data.customer} onSaved={saved} />
     </>
   )
