@@ -5,7 +5,7 @@ own classes are described in their own parts of the DDD.
 
 All three modules use one database class, `ClosrDbContext`, in `Closr.Data`. Each module adds its
 tables with one `DbSet` line and keeps the table setup in its own folder (`Closr.Data.Inbox`,
-`.Customers`, `.Orders`). A module reads and writes only its own tables (SAD section 4).
+`.Customers`, `.Orders`). A module reads and writes only its own tables (section 7 of the document).
 
 | Class | Layer | Responsibility |
 |:--|:--|:--|

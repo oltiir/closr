@@ -198,7 +198,7 @@ A manga shop. A product is one volume, found by series name and volume number.
 
 ```
 closr/
-├── docs/                   Conceptual model · shared data access · demo script
+├── docs/                   Shared data access · demo script
 ├── backend/
 │   ├── Closr.Api/          Controllers for Inbox, Customers, Orders
 │   ├── Closr.Business/     Inbox/ (with Assistant/ and Channels/) · Customers/ · Orders/
