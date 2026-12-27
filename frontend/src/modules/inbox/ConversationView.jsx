@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { agentId } from '../../agent.js'
 import { api } from '../../api.js'
 import { usePolling } from '../../usePolling.js'
 import StatusBanner from './StatusBanner.jsx'
@@ -39,7 +38,7 @@ function ConversationView({ id, onChange }) {
 
   function sendReply(event) {
     event.preventDefault()
-    run('reply', { agentId, text })
+    run('reply', { text })
   }
 
   if (!data) {
@@ -64,7 +63,7 @@ function ConversationView({ id, onChange }) {
           </button>
         )}
         {canTake && (
-          <button className="btn btn-primary" disabled={busy} onClick={() => run('take', { agentId })}>
+          <button className="btn btn-primary" disabled={busy} onClick={() => run('take')}>
             Take conversation
           </button>
         )}

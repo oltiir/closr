@@ -1,9 +1,9 @@
+using System.Security.Claims;
 using Closr.Business.Inbox;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Closr.Api.Controllers.Inbox;
 
-// TODO: merr agentId nga login-i, jo nga kerkesa
 [ApiController]
 [Route("api/conversations")]
 public class ConversationsController(IInboxService inbox) : ControllerBase
@@ -21,10 +21,10 @@ public class ConversationsController(IInboxService inbox) : ControllerBase
     }
 
     [HttpPost("{id:guid}/take")]
-    public ConversationDetail Take(Guid id, TakeRequest request) => inbox.TakeConversation(id, request.AgentId);
+    public ConversationDetail Take(Guid id) => inbox.TakeConversation(id, AgentId);
 
     [HttpPost("{id:guid}/reply")]
-    public MessageInfo Reply(Guid id, ReplyRequest request) => inbox.Reply(id, request.AgentId, request.Text);
+    public MessageInfo Reply(Guid id, ReplyRequest request) => inbox.Reply(id, AgentId, request.Text);
 
     [HttpPost("{id:guid}/resolve")]
     public IActionResult Resolve(Guid id)
@@ -32,4 +32,7 @@ public class ConversationsController(IInboxService inbox) : ControllerBase
         inbox.Resolve(id);
         return NoContent();
     }
+
+    // Agjenti qe ka bere login
+    private Guid AgentId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }
