@@ -60,6 +60,7 @@ function Layout({ agent, onLogOut }) {
             <svg viewBox="0 0 24 24">{link.icon}</svg>
           </NavLink>
         ))}
+        {agent && <span className="small">{agent.name.split(' ')[0]}</span>}
         {agent && (
           <button
             className="log-out"
