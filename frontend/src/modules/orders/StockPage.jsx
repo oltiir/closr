@@ -22,7 +22,9 @@ function StockPage() {
   const products = data ?? []
   const withLevel = (level) => products.filter((product) => !level || levelOf(product) === level)
   const shown = withLevel(filter).filter((product) =>
-    `${product.series} vol. ${product.volume}`.toLowerCase().includes(search.trim().toLowerCase()),
+    `${product.series} vol. ${product.volume} ${product.series} ${product.volume}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
   )
   const seriesCount = new Set(products.map((product) => product.series)).size
   const filters = [
