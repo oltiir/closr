@@ -99,8 +99,8 @@ handed in together with the link to this repository. [`docs/`](docs) holds the c
 | | Deliverable | Where | Status |
 |:-:|:--|:--|:--|
 | 1 | Conceptual model | Project document | 🟢 written |
-| 2 | Architecture document (SAD) | Project document | 🟡 shared part and Inbox written, Customers and Orders to do |
-| 3 | Detailed design document (DDD) | Project document | 🟡 Inbox written, Customers and Orders to do |
+| 2 | Architecture document (SAD) | Project document | 🟡 shared part, Inbox and Orders written, Customers to do |
+| 3 | Detailed design document (DDD) | Project document | 🟡 Inbox and Orders written, Customers to do |
 | 4 | Implementation | `backend/` · `frontend/` | 🟡 Orders, Customers, Inbox, login and the pages written; the order form and the real customers still to connect in the Inbox |
 
 ## Run it locally
