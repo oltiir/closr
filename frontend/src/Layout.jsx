@@ -21,6 +21,17 @@ const links = [
       </>
     ),
   },
+    {
+    to: '/customers',
+    label: 'Customers',
+    icon: (
+      <>
+        <circle cx="9" cy="8" r="4" />
+        <path d="M2 21c0-4 3-6 7-6s7 2 7 6" />
+        <path d="M16 4a4 4 0 0 1 0 8M18 15c3 .5 4 3 4 6" />
+      </>
+    ),
+  },
   {
     to: '/stock',
     label: 'Stock',
@@ -36,6 +47,7 @@ const links = [
       </>
     ),
   },
+  
 ]
 
 function Layout() {
