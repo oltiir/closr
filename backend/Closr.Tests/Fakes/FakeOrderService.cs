@@ -33,6 +33,9 @@ public class FakeOrderService : IOrderService
         Orders.Where(o => o.CustomerId == customerId)
             .OrderByDescending(o => o.CreatedAt).ToList();
 
+    public ProductInfo AddProduct(string series, int volume, decimal price, int stock) =>
+        throw new NotSupportedException("FakeOrderService only answers lookups.");
+
     public ProductInfo UpdateProduct(Guid productId, decimal price, int stock) =>
         throw new NotSupportedException("FakeOrderService only answers lookups.");
 

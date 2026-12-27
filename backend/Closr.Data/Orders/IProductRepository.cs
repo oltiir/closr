@@ -13,6 +13,8 @@ public interface IProductRepository
     /// <summary>Returns each series name once, in alphabetical order.</summary>
     IReadOnlyList<string> ListSeries();
 
+    void Add(Product product);
+
     /// <summary>Changes the price and stock. Returns false if the product does not exist.</summary>
     bool Update(Guid id, decimal price, int stock);
 }

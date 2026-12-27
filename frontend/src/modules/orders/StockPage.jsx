@@ -20,18 +20,24 @@ function StockPage() {
   const [filter, setFilter] = useState('')
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState(null)
+  const [adding, setAdding] = useState(false)
 
   const products = data ?? []
   const withLevel = (level) => products.filter((product) => !level || levelOf(product) === level)
   const shown = withLevel(filter).filter((product) =>
     `${product.series} vol. ${product.volume}`.toLowerCase().includes(search.trim().toLowerCase()),
   )
-  function saved() {
+  function closeDialog() {
     setEditing(null)
+    setAdding(false)
+  }
+
+  function saved() {
+    closeDialog()
     reload()
   }
 
-  const seriesCount = new Set(products.map((product) => product.series)).size
+  const seriesNames = [...new Set(products.map((product) => product.series))]
   const filters = [
     ['', 'All'],
     ['Low', levels.Low.text],
@@ -40,12 +46,17 @@ function StockPage() {
 
   return (
     <div className="page orders-page">
-      <header>
-        <h1>Stock</h1>
-        <p className="muted">
-          {data && `${products.length} volumes in ${seriesCount} series. `}
-          Orders take copies off and refused parcels put them back.
-        </p>
+      <header className="orders-header">
+        <div>
+          <h1>Stock</h1>
+          <p className="muted">
+            {data && `${products.length} volumes in ${seriesNames.length} series. `}
+            Orders take copies off and refused parcels put them back.
+          </p>
+        </div>
+        <button className="btn btn-primary" onClick={() => setAdding(true)}>
+          Add a volume
+        </button>
       </header>
 
       <div className="orders-chips">
@@ -116,7 +127,9 @@ function StockPage() {
         {data && shown.length === 0 && <p className="table-empty muted">No volumes here.</p>}
       </div>
 
-      {editing && <ProductDialog product={editing} onClose={() => setEditing(null)} onSaved={saved} />}
+      {(adding || editing) && (
+        <ProductDialog product={editing} seriesNames={seriesNames} onClose={closeDialog} onSaved={saved} />
+      )}
     </div>
   )
 }
