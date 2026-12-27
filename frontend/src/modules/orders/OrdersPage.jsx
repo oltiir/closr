@@ -26,13 +26,14 @@ function volumesOf(order) {
     .join(', ')
 }
 
-function matches(order, search) {
-  const text = `#${order.number} ${volumesOf(order)} ${order.address} ${order.phone}`
+function matches(order, name, search) {
+  const text = `#${order.number} ${name} ${volumesOf(order)} ${order.address} ${order.phone}`
   return text.toLowerCase().includes(search.trim().toLowerCase())
 }
 
 function OrdersPage() {
   const { data, error, reload } = usePolling('/orders')
+  const customers = usePolling('/customers').data ?? []
   const [filter, setFilter] = useState('')
   const [search, setSearch] = useState('')
   const [refusing, setRefusing] = useState(null)
@@ -40,7 +41,10 @@ function OrdersPage() {
   const [actionError, setActionError] = useState('')
 
   const orders = data ?? []
-  const shown = orders.filter((order) => (!filter || order.status === filter) && matches(order, search))
+  const nameOf = (order) => customers.find((c) => c.id === order.customerId)?.name ?? ''
+  const shown = orders.filter(
+    (order) => (!filter || order.status === filter) && matches(order, nameOf(order), search),
+  )
   const withStatus = (status) => orders.filter((order) => !status || order.status === status)
   const filters = [['', 'All'], ...Object.entries(orderStatuses).map(([status, { text }]) => [status, text])]
 
@@ -72,7 +76,7 @@ function OrdersPage() {
           className="field"
           type="search"
           aria-label="Search orders"
-          placeholder="Search order, volume, address or phone"
+          placeholder="Search order, customer or address"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
@@ -115,6 +119,7 @@ function OrdersPage() {
           <thead>
             <tr>
               <th>Order</th>
+              <th>Customer</th>
               <th>Deliver to</th>
               <th>Volumes</th>
               <th className="number">Total</th>
@@ -129,6 +134,7 @@ function OrdersPage() {
                   <strong>#{order.number}</strong>
                   <div className="muted small">{formatDate(order.createdAt)}</div>
                 </td>
+                <td>{nameOf(order)}</td>
                 <td>
                   {order.address}
                   <div className="muted small">{order.phone}</div>
