@@ -145,7 +145,7 @@ public class InboxServiceTests
         var id = _service.ReceiveMessage(Channel.Instagram, "@test", "Dua të flas me një njeri").Summary.Id;
         _service.TakeConversation(id, Era);
 
-        _service.Resolve(id);
+        _service.Resolve(id, Era);
 
         Assert.Equal(ConversationStatus.Resolved, _service.GetConversation(id)!.Summary.Status);
         Assert.Null(_conversations.Get(id)!.AgentId);
@@ -156,6 +156,18 @@ public class InboxServiceTests
         Assert.Equal(ConversationStatus.WithAssistant, chat.Summary.Status);
         Assert.Null(chat.Summary.HandOffReason);
         Assert.Equal(1, chat.Summary.AssistantReplies);
+    }
+
+    [Fact]
+    public void Resolve_AnotherAgentHasIt_Throws()
+    {
+        var id = _service.ReceiveMessage(Channel.Instagram, "@test", "Dua të flas me një njeri").Summary.Id;
+        _service.TakeConversation(id, Era);
+
+        Assert.Throws<InvalidOperationException>(() => _service.Resolve(id, Drita));
+
+        Assert.Equal(ConversationStatus.WithAgent, _service.GetConversation(id)!.Summary.Status);
+        Assert.Equal(Era, _conversations.Get(id)!.AgentId);
     }
 
     [Fact]
