@@ -158,14 +158,20 @@ public class InboxService(
             SentAt = DateTime.UtcNow
         });
 
-    private static ConversationDetail ToDetail(Conversation c) =>
+    private ConversationDetail ToDetail(Conversation c) =>
         new(ToSummary(c), c.Messages.Select(ToInfo).ToList());
 
-    private static ConversationSummary ToSummary(Conversation c) =>
-        new(c.Id, Enum.Parse<Channel>(c.Channel), c.Handle, c.CustomerId, c.CustomerName, c.CustomerIsRisky,
+    // Emri dhe rreziku lexohen gjithmone nga Customers
+    private ConversationSummary ToSummary(Conversation c)
+    {
+        var customer = customers.GetCustomer(c.CustomerId)?.Customer;
+
+        return new(c.Id, Enum.Parse<Channel>(c.Channel), c.Handle,
+            customer?.Id ?? c.CustomerId, customer?.Name ?? c.CustomerName, customer?.IsRisky ?? c.CustomerIsRisky,
             Enum.Parse<ConversationStatus>(c.Status),
             c.HandOffReason is null ? null : Enum.Parse<HandOffReason>(c.HandOffReason),
             c.AssistantReplies, c.Messages[^1].Text, c.Messages[^1].SentAt);
+    }
 
     private static MessageInfo ToInfo(Message m) =>
         new(m.Id, Enum.Parse<Sender>(m.Sender), m.Text, m.SentAt);

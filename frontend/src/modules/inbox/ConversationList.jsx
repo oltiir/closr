@@ -49,7 +49,10 @@ function ConversationList({ chats, error, selectedId, onSelect }) {
             </div>
             <div className="muted small">{accountOf(chat)}</div>
             <div className="last-message">{chat.lastMessageText}</div>
-            <span className={`badge ${statuses[chat.status].badge}`}>{badgeText(chat)}</span>
+            <div className="chat-row-badges">
+              <span className={`badge ${statuses[chat.status].badge}`}>{badgeText(chat)}</span>
+              {chat.customerIsRisky && <span className="badge badge-red">Refused before</span>}
+            </div>
           </div>
         </button>
       ))}
